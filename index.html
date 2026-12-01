@@ -17249,13 +17249,11 @@ function printQuotation(){
   .paeb-tbl td.job .cd{ font-size:12px; color:#9aa4b2; margin-top:2px; }
   .paeb-tbl td.num{ width:66px; font-size:17px; font-weight:800; border-right:1px solid #9aa8bd; }
   .paeb-tbl td.num.ord{ color:#334155; }
-  .paeb-tbl td.num.sent{ color:#0f766e; }
-  /* ✍️ ช่อง "คีย์มือ" กดได้ · ช่อง "ส่ง" อ่านอย่างเดียว */
-  .paeb-tbl td.manual{ width:84px; border-right:1px solid #9aa8bd; cursor:pointer; }
-  .paeb-tbl td.manual:hover{ background:#fffbeb; }
-  .paeb-mbox{ display:inline-block; min-width:46px; padding:7px 0; border-radius:10px;
-    font-size:20px; font-weight:800; background:#fef3c7; color:#b45309; }
-  .paeb-mbox.zero{ background:#f6f7f9; color:#c3ccda; }
+  /* ช่อง "ส่ง" = ยอดรวม · แตะเพื่อลงเลขเอง · แดง = มีคีย์มือปนอยู่ (ไม่ผ่านขนส่ง ยังไม่ตัดสต็อก) */
+  .paeb-tbl td.num.sent{ color:#0f766e; cursor:pointer; }
+  .paeb-tbl td.num.sent:hover{ background:#f1f5f9; }
+  .paeb-tbl td.num.sent.man{ color:#dc2626; }
+  .paeb-tbl td.num.sent.man:hover{ background:#fef2f2; }
   .paeb-tbl td.remain{ width:104px; border-right:1px solid #9aa8bd; }
   .paeb-pill{ display:inline-block; min-width:48px; padding:5px 12px; border-radius:999px; font-size:14px; font-weight:800; }
   .paeb-pill.left{ background:#fff4ec; color:#ea580c; }
@@ -17274,16 +17272,6 @@ function printQuotation(){
     border-top:1px solid #eef1f7; font-size:12.5px; color:#64748b; }
   .paeb-legend i{ width:12px; height:12px; border-radius:3px; display:inline-block; vertical-align:middle; margin-right:5px; }
   .paeb-empty{ text-align:center; padding:40px; color:#94A3B8; font-size:14px; }
-  /* ⚡ แถบสรุปแถวที่ขยับด้วยทางลัด */
-  .paeb-fdbar{ display:flex; flex-wrap:wrap; align-items:center; gap:8px;
-    padding:11px 16px; background:#fffbeb; border-bottom:1px solid #fde68a; }
-  .paeb-fdbar .t{ font-size:12.5px; font-weight:800; color:#92400e; margin-right:4px; }
-  .paeb-fdchip{ border:1px solid #fcd34d; background:#fff; color:#92400e; cursor:pointer;
-    font-family:inherit; font-size:12px; font-weight:800; padding:5px 11px; border-radius:999px;
-    white-space:nowrap; transition:background .12s; }
-  .paeb-fdchip:hover{ background:#fef3c7; }
-  .paeb-tbl tr.fd-flash td{ animation:fdFlash 1.4s ease-out; }
-  @keyframes fdFlash{ 0%,45%{ background:#fef3c7; } 100%{ background:transparent; } }
 </style>
 <script>
 (function(){
@@ -17459,7 +17447,6 @@ function printQuotation(){
     var html = '<div class="paeb-panel">'
       + '<div class="paeb-hint">🏗️ <b>มุมมองแพ</b> — แพ1=ลาน A · แพ2=ลาน B · แพ3=ลาน C (สต็อกของสเปคนั้นในแต่ละลาน) · แตะแถวเพื่อแก้ไข Order<br>'
       + '<span style="color:#b45309;">หมายเหตุ: ตัวเลขแพอ่านจากการจัดกองในแท็บ “ลานสต็อก” (ซิงค์ทุกเครื่องผ่าน cloud)</span></div>'
-      + '<!--FDBAR-->'
       + '<table class="paeb-tbl"><thead><tr>'
       + '<th>สเปคเสา</th>'
       + '<th>แพ1<span class="ln">ลาน A</span></th>'
@@ -17467,12 +17454,10 @@ function printQuotation(){
       + '<th>แพ3<span class="ln">ลาน C</span></th>'
       + '<th class="job-h">หน่วยงาน / เลขออเดอร์</th>'
       + '<th>สั่ง</th>'
-      + '<th>ส่ง<span class="ln">ผ่านขนส่ง</span></th>'
-      + '<th>คีย์มือ<span class="ln">ไม่ผ่านขนส่ง</span></th>'
+      + '<th>ส่ง</th>'
       + '<th>เหลือ</th>'
       + '</tr></thead><tbody>';
 
-    var _fdFlags = [];   // ⚡ แถวที่ขยับด้วยทางลัด เก็บไว้ทำแถบสรุปบนหัวตาราง
     var box = function(v, cls){ return '<div class="paeb-box ' + (v>0?cls:'zero') + '">' + v + '</div>'; };
     // เลขใหญ่ = รวมต่อลาน · ชิปข้างล่าง = กองไหนกี่ท่อน (ติดหน่วยเสมอ เช่น A2 · 24 ท่อน)
     var paeCell = function(v, cls, lane, gongs){
@@ -17524,8 +17509,7 @@ function printQuotation(){
         var _prevGid = (ri > 0 && g.rows[ri-1].it && g.rows[ri-1].it.grpId != null) ? g.rows[ri-1].it.grpId : ('_i' + (ri-1));
         var _sameItem = (ri > 0 && _gid === _prevGid);
         var _rowCls = (ri===0 ? 'grp' : (_sameItem ? 'sub sameord' : 'sub')) + (ri===span-1?' grpend':'') + (rem>0?' has-rem':'');
-        html += '<tr class="orow ' + _rowCls + '" data-od="' + _esc(o.orderNum) + '"'
-              + ' data-fdrow="' + _esc(o.orderNum) + '|' + r.idx + '">';
+        html += '<tr class="orow ' + _rowCls + '" data-od="' + _esc(o.orderNum) + '">';
         html += '<td class="spec">' + specTxt + '</td>'
               + '<td class="pae">' + paeCell(ls.A, 'paeb-p1', 'A', ls.gongs) + '</td>'
               + '<td class="pae">' + paeCell(ls.B, 'paeb-p2', 'B', ls.gongs) + '</td>'
@@ -17534,16 +17518,14 @@ function printQuotation(){
           html += '<td class="job" rowspan="' + span + '"><div class="nm">' + _esc(name) + '<span class="arw">›</span></div>'
                 + '<div class="cd">' + _esc(o.orderNum) + '</div></td>';
         }
-        // แยกสองเลข: ส่ง = ออกผ่านขนส่งจริง · คีย์มือ = ลงเองไม่ผ่านขนส่ง
+        // ช่อง "ส่ง" = ยอดรวม (ผ่านขนส่ง + คีย์มือ) · เลขแดง = มีส่วนที่คีย์มือปนอยู่
         var _fm  = _forceMark(o, r.idx);
         var _man = _fm ? (+_fm.delta || 0) : 0;
-        var _snt = del - _man;
-        if (_man) _fdFlags.push({ od:String(o.orderNum), ix:r.idx, pile:(pile||'-'), man:_man });
         html += '<td class="num ord">' + ordQ + '</td>'
-              + '<td class="num sent" title="ออกผ่านขนส่งจริง (ตัดสต็อกแล้ว)">' + _snt + '</td>'
-              + '<td class="manual" data-fod="' + _esc(o.orderNum) + '" data-fix="' + r.idx + '"'
-              +   ' title="' + (_man ? _esc(_fmTip(_fm)) : 'แตะเพื่อลงเลขเองโดยไม่ผ่านขนส่ง (ไม่หักสต็อก)') + '">'
-              +   '<div class="paeb-mbox' + (_man ? '' : ' zero') + '">' + _man + '</div>'
+              + '<td class="num sent' + (_man ? ' man' : '') + '"'
+              +   ' data-fod="' + _esc(o.orderNum) + '" data-fix="' + r.idx + '"'
+              +   ' title="' + (_man ? _esc(_fmTip(_fm)) : 'ออกผ่านขนส่งจริง (ตัดสต็อกแล้ว) · แตะเพื่อลงเลขเองโดยไม่ผ่านขนส่ง') + '">'
+              +   del
               + '</td>'
               + '<td class="remain">' + remHTML + '</td>'
               + '</tr>';
@@ -17557,21 +17539,8 @@ function printQuotation(){
       + '<span><i style="background:#eafaf2;"></i>แพ3 = ลาน C</span>'
       + '<span style="color:#ea580c;font-weight:800;">ส้ม = ยังเหลือ</span>'
       + '<span style="color:#059669;font-weight:800;">เขียว = ส่งครบ</span>'
-      + '<span style="color:#b45309;font-weight:800;">คีย์มือ = ลงเลขเอง ไม่ผ่านขนส่ง</span>'
+      + '<span style="color:#dc2626;font-weight:800;">แดง = คีย์มือ ลงเลขเอง ไม่ผ่านขนส่ง</span>'
       + '</div></div>';
-
-    // ⚡ แถบสรุป — โชว์เฉพาะตอนมีแถวที่ยังติดธงค้างอยู่
-    var _barHtml = '';
-    if (_fdFlags.length) {
-      _barHtml = '<div class="paeb-fdbar"><span class="t">✍️ มี ' + _fdFlags.length
-        + ' แถวที่คีย์มือไว้ (ไม่ผ่านขนส่ง ยังไม่ตัดสต็อก)</span>'
-        + _fdFlags.map(function(f){
-            return '<button type="button" class="paeb-fdchip" data-fgo="' + _esc(f.od + '|' + f.ix) + '">'
-              + _esc(f.od) + ' · ' + _esc(f.pile) + ' · ' + f.man + '</button>';
-          }).join('')
-        + '</div>';
-    }
-    html = html.replace('<!--FDBAR-->', _barHtml);
 
     container.innerHTML = html;
 
@@ -17604,26 +17573,8 @@ function printQuotation(){
       });
     });
 
-    // ⚡ กดชิปในแถบสรุป → เลื่อนไปที่แถวนั้นแล้วไฮไลต์ให้เห็น
-    container.querySelectorAll(".paeb-fdchip").forEach(function(ch){
-      ch.addEventListener("click", function(e){
-        e.stopPropagation();
-        var key = ch.getAttribute("data-fgo");
-        var tr = null;
-        var rows = container.querySelectorAll("tr[data-fdrow]");
-        for (var i = 0; i < rows.length; i++){
-          if (rows[i].getAttribute("data-fdrow") === key) { tr = rows[i]; break; }
-        }
-        if (!tr) return;
-        tr.scrollIntoView({ block:"center", behavior:"smooth" });
-        tr.classList.remove("fd-flash");
-        void tr.offsetWidth;
-        tr.classList.add("fd-flash");
-      });
-    });
-
-    // ✍️ แตะช่อง "คีย์มือ" → ลงเลขเอง (stopPropagation กันเด้งไปหน้าแก้ Order ทั้งใบ)
-    container.querySelectorAll("td.manual").forEach(function(td){
+    // ✍️ แตะช่อง "ส่ง" → ลงเลขเอง (stopPropagation กันเด้งไปหน้าแก้ Order ทั้งใบ)
+    container.querySelectorAll("td.num.sent").forEach(function(td){
       td.addEventListener("click", function(e){
         e.stopPropagation();
         var od = td.getAttribute("data-fod");

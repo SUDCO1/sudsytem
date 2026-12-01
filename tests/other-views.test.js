@@ -59,4 +59,27 @@ ok('คนละรายการในใบเดียวกัน ไม่
 ok('แถวที่ไม่มียอดสั่ง ไม่พัง',
   typeof tagCell({ orderNum: '69/266', ordQty: 0, ordDel: 0 }) === 'string');
 
+// ── ตารางมุมมองแพ (ตรวจจากตัวโค้ดตรง ๆ เพราะ render อยู่ในก้อนปิด) ──
+var SRC = readFile(ROOT + '/index.html');
+var has = function (t) { return SRC.indexOf(t) >= 0; };
+
+section('ตารางมุมมองแพ — สามคอลัมน์ สั่ง / ส่ง / เหลือ');
+
+ok('หัวตารางมี ส่ง', has("+ '<th>ส่ง</th>'"));
+ok('ไม่มีคอลัมน์คีย์มือแยก', !has('<th>คีย์มือ'));
+ok('ช่องส่งโชว์ยอดรวม ไม่ใช่เฉพาะที่ผ่านขนส่ง',
+  has("+   del\n") && !has("'</td>' + _snt"));
+ok('มีคีย์มือ → ติดคลาส man ให้ช่องส่ง',
+  has("'<td class=\"num sent' + (_man ? ' man' : '') + '\"'"));
+ok('คลาส man = ตัวเลขสีแดง', has('.paeb-tbl td.num.sent.man{ color:#dc2626; }'));
+ok('ช่องส่งกดได้', has('container.querySelectorAll("td.num.sent")'));
+ok('ช่องส่งพาไปหน้าลงเลขเอง', has('editManualQty(od, ix)'));
+
+section('ของที่เอาออกแล้ว ต้องไม่กลับมา');
+
+['paeb-fdbar', 'paeb-fdchip', '_fdFlags', 'data-fgo', 'data-fdrow',
+ 'fd-flash', 'paeb-mbox', 'td.manual', 'FDBAR'].forEach(function (t) {
+  ok('ไม่เหลือ ' + t, !has(t));
+});
+
 report('หน้าอื่น');
