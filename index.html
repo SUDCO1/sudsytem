@@ -17270,8 +17270,11 @@ function printQuotation(){
   .paeb-tbl thead th.job-h{ text-align:left; padding-left:18px; }
   .paeb-tbl td{ padding:12px 8px; text-align:center; vertical-align:middle; }
   .paeb-tbl td.spec{ background:#f5f8ff; font-weight:800; font-size:17px; color:#1e3a8a; line-height:1.25;
-    border-left:5px solid #1e3a8a; border-right:1px solid #9aa8bd; width:120px; }
-  .paeb-tbl td.spec small{ display:block; font-size:12px; font-weight:600; color:#8795ab; margin-top:2px; white-space:nowrap; overflow:hidden; }
+    border-left:5px solid #1e3a8a; border-right:1px solid #9aa8bd;
+    width:200px; min-width:200px; padding-left:12px; padding-right:12px; }
+  /* รายละเอียดสเปค (9.00ม · สล) — สีดำ อ่านชัด · ยาวเกินช่องให้ตกบรรทัด ไม่ตัดทิ้ง */
+  .paeb-tbl td.spec small{ display:block; font-size:12.5px; font-weight:700; color:#0f172a; margin-top:3px;
+    white-space:normal; overflow-wrap:anywhere; line-height:1.35; }
   .paeb-tbl td.pae{ width:78px; border-right:1px solid #9aa8bd; }
   .paeb-box{ display:inline-block; min-width:46px; padding:7px 0; border-radius:10px; font-size:20px; font-weight:800; }
   .paeb-p1{ background:#eef6fc; color:#0369a1; }
