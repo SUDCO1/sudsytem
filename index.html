@@ -3176,7 +3176,7 @@ input:disabled+.perm-slider:before{transform:translateX(20px);}
                 <input type="text" id="f_ba" placeholder="เช่น มี, ไม่มี"/>
               </div>
               <div class="field" style="min-width:118px;flex:1;">
-                <label class="field-label">จำนวน <select id="f_unit" class="unit-pick-local" title="หน่วยของรายการนี้"><option value="ต้น">ต้น</option><option value="ท่อน">ท่อน</option></select> <span class="req">*</span></label>
+                <label class="field-label">จำนวน <select id="f_unit" class="unit-pick-local" title="หน่วยของรายการนี้"><option value="ท่อน">ท่อน</option><option value="ต้น">ต้น</option></select> <span class="req">*</span></label>
                 <input type="number" id="f_qty" placeholder="60" min="1"/>
               </div>
               <div class="field" style="min-width:120px;flex:1.5;">
@@ -6624,7 +6624,7 @@ window.YARD = (function(){
               <div class="field" style="min-width:80px;flex:1;"><label class="field-label">เชื่อม</label><input type="text" id="edit_f_weld" placeholder="เช่น มี, ไม่มี" style="padding:7px 10px;border:1.5px solid #E5E7EB;border-radius:8px;font-size:13px;width:100%;outline:none;font-family:inherit;"/></div>
               <div class="field" style="min-width:80px;flex:1;"><label class="field-label">เหล็กเสริม</label><input type="text" id="edit_f_steel" placeholder="เช่น DB12" style="padding:7px 10px;border:1.5px solid #E5E7EB;border-radius:8px;font-size:13px;width:100%;outline:none;font-family:inherit;"/></div>
               <div class="field" style="min-width:70px;flex:1;"><label class="field-label">บ่า</label><input type="text" id="edit_f_ba" placeholder="เช่น มี, ไม่มี" style="padding:7px 10px;border:1.5px solid #E5E7EB;border-radius:8px;font-size:13px;width:100%;outline:none;font-family:inherit;"/></div>
-              <div class="field" style="min-width:104px;flex:1;"><label class="field-label">จำนวน <select id="edit_f_unit" class="unit-pick-local" title="หน่วยของรายการนี้"><option value="ต้น">ต้น</option><option value="ท่อน">ท่อน</option></select></label><input type="number" id="edit_f_qty" min="1" placeholder="0" style="padding:7px 10px;border:1.5px solid #E5E7EB;border-radius:8px;font-size:13px;width:100%;outline:none;font-family:inherit;"/></div>
+              <div class="field" style="min-width:104px;flex:1;"><label class="field-label">จำนวน <select id="edit_f_unit" class="unit-pick-local" title="หน่วยของรายการนี้"><option value="ท่อน">ท่อน</option><option value="ต้น">ต้น</option></select></label><input type="number" id="edit_f_qty" min="1" placeholder="0" style="padding:7px 10px;border:1.5px solid #E5E7EB;border-radius:8px;font-size:13px;width:100%;outline:none;font-family:inherit;"/></div>
               <div class="field" style="min-width:100px;flex:2;"><label class="field-label">เพิ่มเติม</label><input type="text" id="edit_f_extra" placeholder="เช่น ท้อง, ลูกตั้ง" style="padding:7px 10px;border:1.5px solid #E5E7EB;border-radius:8px;font-size:13px;width:100%;outline:none;font-family:inherit;"/></div>
               <div class="field" style="min-width:90px;flex:1;"><label class="field-label">ราคา/ต้น <span style="font-weight:400;color:#9CA3AF;">(บาท)</span></label><input type="number" id="edit_f_price" min="0" step="0.01" placeholder="เช่น 850" style="padding:7px 10px;border:1.5px solid #E5E7EB;border-radius:8px;font-size:13px;width:100%;outline:none;font-family:inherit;"/></div>
               <div class="field" style="align-self:flex-end;flex-shrink:0;"><button class="btn btn-ghost btn-sm" onclick="editAddItem()" style="white-space:nowrap;">+ เพิ่มรายการ</button></div>
@@ -17264,7 +17264,11 @@ function printQuotation(){
   .paeb-panel{ background:#fff; border-radius:16px; box-shadow:0 1px 2px rgba(16,24,40,.04),0 10px 28px rgba(16,24,40,.07); overflow:hidden; }
   .paeb-hint{ padding:12px 16px; font-size:12.5px; color:#8795ab; background:#fafbfe; border-bottom:1px solid #eef1f7; line-height:1.6; }
   .paeb-hint b{ color:#334155; }
-  .paeb-tbl{ width:100%; border-collapse:collapse; }
+  /* มือถือ: ตารางกว้างกว่าจอ → ให้เลื่อนซ้าย-ขวาได้ ไม่ใช่โดนตัดหาย
+     เคยลองปักหมุดช่องสเปคไว้ซ้ายสุด แต่พอเลื่อนสุดมันไปบังช่องหน่วยงาน เลยไม่ปัก */
+  .paeb-scroll{ overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; }
+  .paeb-tbl{ width:100%; min-width:780px; border-collapse:collapse; }
+  .paeb-swipe{ display:none; }
   .paeb-tbl thead th{ background:#fafbfe; font-size:12px; font-weight:700; color:#9aa4b2; letter-spacing:.3px;
     padding:12px 8px; text-align:center; border-bottom:1px solid #dbe3ef; }
   .paeb-tbl thead th .ln{ display:block; font-weight:600; color:#c3ccda; font-size:11px; }
@@ -17319,6 +17323,15 @@ function printQuotation(){
     border-top:1px solid #eef1f7; font-size:12.5px; color:#64748b; }
   .paeb-legend i{ width:12px; height:12px; border-radius:3px; display:inline-block; vertical-align:middle; margin-right:5px; }
   .paeb-empty{ text-align:center; padding:40px; color:#94A3B8; font-size:14px; }
+
+  /* จอแคบ (มือถือ): ย่อช่องสเปคลง เหลือที่ให้คอลัมน์อื่นมากขึ้นตอนเลื่อนดู
+     ต้องอยู่ท้ายสุดของไฟล์นี้ ไม่งั้นโดนกฎ .paeb-tbl td.spec ข้างบนทับ */
+  @media (max-width:820px){
+    .paeb-swipe{ display:inline; color:#2563EB; font-weight:700; }
+    .paeb-tbl td.spec{ width:150px; min-width:150px; padding-left:9px; padding-right:9px; font-size:15.5px; }
+    .paeb-tbl td.spec small{ font-size:11.5px; }
+    .paeb-tbl td.job{ padding-left:12px; }
+  }
 </style>
 <script>
 (function(){
@@ -17493,8 +17506,9 @@ function printQuotation(){
 
     var html = '<div class="paeb-panel">'
       + '<div class="paeb-hint">🏗️ <b>มุมมองแพ</b> — แพ1=ลาน A · แพ2=ลาน B · แพ3=ลาน C (สต็อกของสเปคนั้นในแต่ละลาน) · แตะแถวเพื่อแก้ไข Order<br>'
-      + '<span style="color:#b45309;">หมายเหตุ: ตัวเลขแพอ่านจากการจัดกองในแท็บ “ลานสต็อก” (ซิงค์ทุกเครื่องผ่าน cloud)</span></div>'
-      + '<table class="paeb-tbl"><thead><tr>'
+      + '<span style="color:#b45309;">หมายเหตุ: ตัวเลขแพอ่านจากการจัดกองในแท็บ “ลานสต็อก” (ซิงค์ทุกเครื่องผ่าน cloud)</span>'
+      + '<span class="paeb-swipe"><br>👉 เลื่อนตารางไปทางซ้ายเพื่อดู หน่วยงาน · สั่ง · ส่ง · เหลือ</span></div>'
+      + '<div class="paeb-scroll"><table class="paeb-tbl"><thead><tr>'
       + '<th>สเปคเสา</th>'
       + '<th>แพ1<span class="ln">ลาน A</span></th>'
       + '<th>แพ2<span class="ln">ลาน B</span></th>'
@@ -17579,7 +17593,7 @@ function printQuotation(){
       });
     });
 
-    html += '</tbody></table>'
+    html += '</tbody></table></div>'
       + '<div class="paeb-legend">'
       + '<span><i style="background:#eef6fc;"></i>แพ1 = ลาน A</span>'
       + '<span><i style="background:#f4effe;"></i>แพ2 = ลาน B</span>'
@@ -17591,26 +17605,8 @@ function printQuotation(){
 
     container.innerHTML = html;
 
-    // ข้อความสเปค (บรรทัดเล็ก) ให้อยู่บรรทัดเดียว — ถ้ายาวเกินช่อง ย่อขนาดตัวอักษรอัตโนมัติให้พอดี
-    try {
-      var _sm = container.querySelectorAll("td.spec small");
-      if (_sm.length) {
-        // รอบ 1: ย่อทุกตัวให้เล็กก่อน เพื่อให้ความกว้างคอลัมน์ยุบเท่าค่าจริง (ไม่ถูกตัวยาวดันกว้าง)
-        for (var _i = 0; _i < _sm.length; _i++) { _sm[_i].style.fontSize = "8px"; }
-        var _td0 = _sm[0].parentElement;
-        var _cs  = window.getComputedStyle(_td0);
-        var _pad = (parseFloat(_cs.paddingLeft) || 0) + (parseFloat(_cs.paddingRight) || 0);
-        var _bud = _td0.clientWidth - _pad - 2;   // พื้นที่ว่างในช่อง (กันขอบไว้ 2px)
-        // รอบ 2: ล็อกความกว้างไม่ให้ดันช่อง แล้วค่อย ๆ ลดขนาดจาก 12px จนพอดี (ต่ำสุด 8px)
-        for (var _j = 0; _j < _sm.length; _j++) {
-          var _el = _sm[_j];
-          if (_bud > 20) { _el.style.maxWidth = _bud + "px"; }
-          var _sz = 12, _g = 0;
-          _el.style.fontSize = _sz + "px";
-          while (_bud > 20 && _el.scrollWidth > _bud && _sz > 8 && _g < 40) { _sz -= 0.5; _el.style.fontSize = _sz + "px"; _g++; }
-        }
-      }
-    } catch (e) {}
+    // หมายเหตุ: เดิมมีโค้ดย่อขนาดตัวอักษรสเปคให้ลงบรรทัดเดียว (เล็กสุดถึง 8px)
+    // เอาออกแล้ว — ตอนนี้ช่องกว้างพอ และ CSS ให้ตกบรรทัดแทนการย่อ อ่านง่ายกว่า
 
     // แตะแถว → เปิดป๊อปแก้ไข Order เดิม
     container.querySelectorAll("tr.orow").forEach(function(tr){
