@@ -2511,7 +2511,7 @@ body{font-family:'Segoe UI','Noto Sans Thai',sans-serif;background:#F0F4F8;min-h
 .sdc-row{position:relative;display:grid;grid-template-columns:16px 54px minmax(0,1fr) auto;align-items:center;gap:0 10px;
   padding:7px 13px;border-bottom:1px solid #F1F5F9;font-variant-numeric:tabular-nums;}
 .sdc-row.on{grid-template-columns:16px 72px 54px minmax(0,1fr);}
-/* [AUTO-RES] แถวเสาลูกค้าจัดเป็นบรรทัด: หัวแถว(Order·ยาว·จำนวน) / สเปค / ตัวเลขออเดอร์
+/* [AUTO-RES] แถวเสาลูกค้าจัดเป็นบรรทัด: หัวแถว(Order·ยาว·จำนวน) / สเปค / ตัวเลขรับงาน
    สเปคยาวแค่ไหนก็ไม่ตัดบรรทัดให้แถวสูงพอง — เกินขอบก็ตัดท้ายด้วย … แทน */
 .sdc-row.on .sdc-qty{justify-self:end;}
 .sdc-row.on .sdc-spec{grid-column:2/-1;margin-top:3px;}
@@ -3026,8 +3026,8 @@ input:disabled+.perm-slider:before{transform:translateX(20px);}
 <div class="app-nav">
   <div class="nav-tab active" id="nav-home" data-tab="home" onclick="goTab('home',this)">🏠 หน้าแรก</div>
   <div class="nav-tab" id="nav-summary" data-tab="summary" onclick="goTab('summary',this)">📊 สรุปภาพรวม</div>
-  <div class="nav-tab sale-only" id="nav-form" data-tab="form" onclick="goTab('form',this)">📱 ฝ่ายขาย</div>
-  <div class="nav-tab" id="nav-status" data-tab="status" onclick="goTab('status',this)">📋 สถานะ Order <span class="nav-dot"></span></div>
+  <div class="nav-tab sale-only" id="nav-form" data-tab="form" onclick="goTab('form',this)">📱 ใบส่งสินค้า</div>
+  <div class="nav-tab" id="nav-status" data-tab="status" onclick="goTab('status',this)">📋 หน่วยงาน <span class="nav-dot"></span></div>
   <div class="nav-tab sale-only" id="nav-proderr" data-tab="proderr" onclick="goTab('proderr',this)">🏭 ฝ่ายผลิต</div>
   <div class="nav-tab" id="nav-transport" data-tab="transport" onclick="goTab('transport',this)">🚛 ฝ่ายขนส่ง</div>
   <div class="nav-tab" id="nav-stock" data-tab="stock" onclick="goTab('stock',this)">📦 ฝ่ายสต็อก</div>
@@ -3049,10 +3049,10 @@ input:disabled+.perm-slider:before{transform:translateX(20px);}
       <p class="home-sub">แตะเมนูด้านล่างเพื่อเริ่มใช้งาน</p>
       <div class="home-grid" id="homeGrid">
         <div class="home-card" id="home-form"      onclick="homeGo('form','create_order')">
-          <div class="home-card-ic">📱</div><div class="home-card-title">ฝ่ายขาย</div><div class="home-card-desc">สร้างออเดอร์ใหม่</div>
+          <div class="home-card-ic">📱</div><div class="home-card-title">ใบส่งสินค้า</div><div class="home-card-desc">สร้างออเดอร์ใหม่</div>
         </div>
         <div class="home-card" id="home-status"    onclick="homeGo('status','view_orders')">
-          <div class="home-card-ic">📋</div><div class="home-card-title">สถานะออเดอร์</div><div class="home-card-desc" id="homeStatusDesc">ดูสถานะออเดอร์</div>
+          <div class="home-card-ic">📋</div><div class="home-card-title">หน่วยงาน</div><div class="home-card-desc" id="homeStatusDesc">ดูงานของแต่ละหน่วยงาน</div>
         </div>
         <div class="home-card" id="home-summary"   onclick="homeGo('summary','view_summary')">
           <div class="home-card-ic">📊</div><div class="home-card-title">สรุปภาพรวม</div><div class="home-card-desc">ดูภาพรวมทั้งหมด</div>
@@ -3098,7 +3098,7 @@ input:disabled+.perm-slider:before{transform:translateX(20px);}
     <div class="card">
       <div class="card-header">
         <div>
-          <div class="card-title">📱 ส่ง Order ใหม่</div>
+          <div class="card-title">📱 ใบส่งสินค้า</div>
           <div class="card-sub">กรอกข้อมูลทุกครั้งที่ลูกค้าสั่งซื้อ · ระบบจะบันทึกลูกค้าใหม่อัตโนมัติ</div>
         </div>
       </div>
@@ -3117,7 +3117,7 @@ input:disabled+.perm-slider:before{transform:translateX(20px);}
             </select>
           </div>
           <div class="field">
-            <label class="field-label">ชื่อบริษัท / ลูกค้า <span class="req">*</span></label>
+            <label class="field-label">หน่วยงาน <span class="req">*</span></label>
             <input type="text" id="f_customer" placeholder="เช่น บริษัท ABC จำกัด"/>
           </div>
           <div class="field">
@@ -3141,7 +3141,7 @@ input:disabled+.perm-slider:before{transform:translateX(20px);}
             <input type="number" id="f_drive_price" placeholder="เช่น 35000" min="0" step="0.01"/>
           </div>
           <div class="field full-col">
-            <label class="field-label">เลข Order <span style="font-weight:400;color:#9CA3AF;">(ถ้าไม่กรอกจะสร้างอัตโนมัติ)</span></label>
+            <label class="field-label">เลขรับงาน <span style="font-weight:400;color:#9CA3AF;">(ถ้าไม่กรอกจะสร้างอัตโนมัติ)</span></label>
             <input type="text" id="f_order_num" placeholder="เช่น SUD-001, SO-2526-001" style="max-width:360px;"/>
           </div>
 
@@ -3159,10 +3159,6 @@ input:disabled+.perm-slider:before{transform:translateX(20px);}
                 <label class="field-label">ชนิดเสาเข็ม <span class="req">*</span></label>
                 <select id="f_type"><option value="">— เลือก —</option></select>
               </div>
-              <div class="field" style="min-width:118px;flex:1;">
-                <label class="field-label">จำนวน <select id="f_unit" class="unit-pick-local" title="หน่วยของรายการนี้"><option value="ต้น">ต้น</option><option value="ท่อน">ท่อน</option></select> <span class="req">*</span></label>
-                <input type="number" id="f_qty" placeholder="60" min="1"/>
-              </div>
               <div class="field" style="min-width:90px;flex:1;">
                 <label class="field-label">ความยาว</label>
                 <input type="text" id="f_length" placeholder="เช่น 6m, 9m"/>
@@ -3178,6 +3174,10 @@ input:disabled+.perm-slider:before{transform:translateX(20px);}
               <div class="field" style="min-width:80px;flex:1;">
                 <label class="field-label">บ่า</label>
                 <input type="text" id="f_ba" placeholder="เช่น มี, ไม่มี"/>
+              </div>
+              <div class="field" style="min-width:118px;flex:1;">
+                <label class="field-label">จำนวน <select id="f_unit" class="unit-pick-local" title="หน่วยของรายการนี้"><option value="ต้น">ต้น</option><option value="ท่อน">ท่อน</option></select> <span class="req">*</span></label>
+                <input type="number" id="f_qty" placeholder="60" min="1"/>
               </div>
               <div class="field" style="min-width:120px;flex:1.5;">
                 <label class="field-label">เพิ่มเติม</label>
@@ -3259,7 +3259,7 @@ input:disabled+.perm-slider:before{transform:translateX(20px);}
           <div class="success-icon">✅</div>
           <div class="success-title">Order สร้างเรียบร้อย!</div>
           <div class="order-ref-box">
-            <div class="order-ref-label">เลข Order อ้างอิง</div>
+            <div class="order-ref-label">เลขรับงาน อ้างอิง</div>
             <div class="order-ref-val" id="newOrderNum">—</div>
           </div>
           <div class="success-detail" id="successDetail"></div>
@@ -3274,19 +3274,19 @@ input:disabled+.perm-slider:before{transform:translateX(20px);}
   </div>
 </div>
 
-<!-- ================================================================ SECTION: สถานะ Order ================================================================ -->
+<!-- ================================================================ SECTION: หน่วยงาน (สถานะ Order) ================================================================ -->
 <div id="sec-status" class="section">
   <div class="app-content stack">
     <!-- ── Toolbar card ── -->
     <div class="card">
       <div class="card-header">
         <div>
-          <div class="card-title">📋 ติดตามสถานะ Order</div>
-          <div class="card-sub">จัดกลุ่มตามชนิดเสา · คลิกตัวเลข "🚚 ส่ง" เพื่ออัปเดตจำนวน · แตะที่แถวเพื่อแก้ไข Order · ค้นหาด้วยเลข Order หรือชนิดเสา</div>
+          <div class="card-title">📋 หน่วยงาน</div>
+          <div class="card-sub">จัดกลุ่มตามชนิดเสา · คลิกตัวเลข "🚚 ส่ง" เพื่ออัปเดตจำนวน · แตะที่แถวเพื่อแก้ไข Order · ค้นหาด้วยเลขรับงาน หรือชนิดเสา</div>
         </div>
       </div>
       <div class="toolbar">
-        <input type="search" class="search-inp" id="orderSearch" placeholder="🔍 ค้นหา เลข Order / ชนิดเสา..." title="ค้นเฉพาะเลข Order กับชนิดเสา · พิมพ์หลายคำได้ เช่น &quot;69/202 I22&quot; · พิมพ์ 69202 ก็เจอ 69/202" style="min-width:220px;" oninput="renderOrders()"/>
+        <input type="search" class="search-inp" id="orderSearch" placeholder="🔍 ค้นหา เลขรับงาน / ชนิดเสา..." title="ค้นเฉพาะเลขรับงาน กับชนิดเสา · พิมพ์หลายคำได้ เช่น &quot;69/202 I22&quot; · พิมพ์ 69202 ก็เจอ 69/202" style="min-width:220px;" oninput="renderOrders()"/>
         <!-- [FIX#6] ตัวเลือกถูกสร้างจาก STATUS_STEPS ใน buildStatusFilterOptions() ตอน DOMContentLoaded -->
         <select class="filter-sel" id="statusFilter" onchange="renderOrders()">
           <option value="">สถานะ: ทั้งหมด</option>
@@ -3733,7 +3733,7 @@ input:disabled+.perm-slider:before{transform:translateX(20px);}
         <span style="margin-left:auto;font-size:11px;color:#94A3B8;" id="prodLogCount"></span>
       </div>
       <div class="toolbar" style="flex-wrap:wrap;gap:8px;align-items:center;">
-        <input type="search" class="search-inp" id="prodLogSearch" placeholder="🔍 ค้นหาเลข Order / ชื่อลูกค้า / ชนิดเสา..." oninput="renderProdLogHistory()" style="max-width:380px;"/>
+        <input type="search" class="search-inp" id="prodLogSearch" placeholder="🔍 ค้นหาเลขรับงาน / ชื่อลูกค้า / ชนิดเสา..." oninput="renderProdLogHistory()" style="max-width:380px;"/>
         <select id="prodLogMonth" onchange="renderProdLogHistory()" style="padding:8px 10px;border-radius:8px;border:1.5px solid #CBD5E1;font-size:13px;background:#fff;cursor:pointer;">
           <option value="">📅 ทุกเดือน</option>
         </select>
@@ -3748,7 +3748,7 @@ input:disabled+.perm-slider:before{transform:translateX(20px);}
           <thead>
             <tr>
               <th>วันที่</th>
-              <th>เลข Order</th>
+              <th>เลขรับงาน</th>
               <th>ชนิดเสา</th>
               <th>รายละเอียดเสา</th>
               <th>รายละเอียดการผลิต</th>
@@ -3775,7 +3775,7 @@ input:disabled+.perm-slider:before{transform:translateX(20px);}
       </div>
       <div class="table-wrap">
         <table class="data-table">
-          <thead><tr><th>วันที่</th><th>เลข Order</th><th>ประเภท Error</th><th>เสีย (ต้น)</th><th>สาเหตุ</th><th>การแก้ไข</th><th>ผู้บันทึก</th><th></th><th class="admin-only"></th></tr></thead>
+          <thead><tr><th>วันที่</th><th>เลขรับงาน</th><th>ประเภท Error</th><th>เสีย (ต้น)</th><th>สาเหตุ</th><th>การแก้ไข</th><th>ผู้บันทึก</th><th></th><th class="admin-only"></th></tr></thead>
           <tbody id="prodErrHistBody"></tbody>
         </table>
       </div>
@@ -3875,9 +3875,9 @@ input:disabled+.perm-slider:before{transform:translateX(20px);}
       <!-- วันที่ -->
       <div class="field"><label class="field-label">วันที่ส่ง <span class="req">*</span></label><input type="date" id="tc_date" onchange="tcUpdateTimeInMonthYear(this.value)"></div>
 
-      <!-- เลข Order (dropdown จาก active orders) -->
+      <!-- เลขรับงาน (dropdown จาก active orders) -->
       <div class="field">
-        <label class="field-label">เลข Order <span class="req">*</span></label>
+        <label class="field-label">เลขรับงาน <span class="req">*</span></label>
         <div style="position:relative;">
           <input type="text" id="tc_order_input" placeholder="พิมพ์หรือเลือก Order..." autocomplete="off"
             oninput="if(!this.value){_tcSelectedOrder=null;document.getElementById('tc_cust_block').style.display='none';document.getElementById('tc_items_block').style.display='none';}tcOrderSearch(this.value)" onfocus="tcOrderSearch(this.value)"
@@ -4151,7 +4151,7 @@ function tcShowEntryDetail(id) {
   document.getElementById('tcEntryDetailBody').innerHTML =
     `<div style="font-size:16px;font-weight:800;color:#1E293B;margin-bottom:4px;">🚛 ${_esc(e.cust||'-')}</div>
     ${e.tel?`<div style="font-size:13px;color:#64748B;margin-bottom:14px;">📞 ${_esc(e.tel)}</div>`:' <div style="margin-bottom:14px;"></div>'}
-    ${row('📋','เลข Order',e.order)}
+    ${row('📋','เลขรับงาน',e.order)}
     ${row('📅','วันที่ส่ง',e.date)}
     ${row('🚀','ออก',fmtDT(e.timeOut))}
     ${_quickInRow}
@@ -5052,7 +5052,7 @@ function submitTransport() {
   if (!canDo('log_shipping')) { showToast('⛔ คุณไม่มีสิทธิ์บันทึกการขนส่ง'); return; }
   const date  = document.getElementById('tc_date').value;
   const oNum  = (document.getElementById('tc_order_input').value||'').trim();
-  if (!date || !oNum) { alert('กรุณาระบุวันที่และเลข Order'); return; }
+  if (!date || !oNum) { alert('กรุณาระบุวันที่และเลขรับงาน'); return; }
   const o = _tcSelectedOrder || (getOrders()||[]).find(x=>x.orderNum===oNum);
   const cust = o ? (o.customer||oNum) : oNum;
   const tel  = o ? (o.tel||'') : '';
@@ -5217,7 +5217,7 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
       </div>
       <div class="toolbar" style="padding:10px 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-bottom:1px solid #F1F5F9;">
-        <input type="search" id="sumSearch" placeholder="🔍 ค้นหาเลข Order / ชื่อ / เบอร์..."
+        <input type="search" id="sumSearch" placeholder="🔍 ค้นหาเลขรับงาน / ชื่อ / เบอร์..."
           oninput="renderHistorySummary()"
           style="flex:1;min-width:180px;padding:8px 12px;border:1.5px solid #E2E8F0;border-radius:8px;font-size:13px;outline:none;font-family:inherit;">
         <select id="sumStatusFilter" onchange="renderHistorySummary()"
@@ -5235,7 +5235,7 @@ document.addEventListener('DOMContentLoaded', () => {
       </div>
       <div class="table-wrap" id="histSummaryTableWrap">
         <table class="data-table">
-          <thead><tr><th>เลข Order</th><th>วันที่</th><th>ชื่อ / เบอร์</th><th>รายการ</th><th>จำนวน</th><th>ผลิตแล้ว / ต้น</th><th>จัดส่งแล้ว / ต้น</th><th>สถานะ</th></tr></thead>
+          <thead><tr><th>เลขรับงาน</th><th>วันที่</th><th>ชื่อ / เบอร์</th><th>รายการ</th><th>จำนวน</th><th>ผลิตแล้ว / ต้น</th><th>จัดส่งแล้ว / ต้น</th><th>สถานะ</th></tr></thead>
           <tbody id="histSummaryBody"></tbody>
         </table>
       </div>
@@ -6000,7 +6000,7 @@ window.YARD = (function(){
       </div>
       <div class="table-wrap">
         <table class="data-table">
-          <thead><tr><th>ชื่อบริษัท / ลูกค้า</th><th>เบอร์โทร</th><th>ที่อยู่ / หมายเหตุ</th><th>Order ทั้งหมด</th><th></th></tr></thead>
+          <thead><tr><th>หน่วยงาน</th><th>เบอร์โทร</th><th>ที่อยู่ / หมายเหตุ</th><th>Order ทั้งหมด</th><th></th></tr></thead>
           <tbody id="custBody"></tbody>
         </table>
       </div>
@@ -6017,7 +6017,7 @@ window.YARD = (function(){
       </div>
       <div class="table-wrap">
         <table class="data-table">
-          <thead><tr><th>เลข Order</th><th>วันที่จบ</th><th>รายการ</th><th>ส่งแล้ว</th><th>Sale</th></tr></thead>
+          <thead><tr><th>เลขรับงาน</th><th>วันที่จบ</th><th>รายการ</th><th>ส่งแล้ว</th><th>Sale</th></tr></thead>
           <tbody id="histBody"></tbody>
         </table>
       </div>
@@ -6033,7 +6033,7 @@ window.YARD = (function(){
       </div>
       <div class="card-body">
         <div class="err-grid">
-          <div class="field"><label class="field-label">ชื่อบริษัท / ลูกค้า <span class="req">*</span></label><input type="text" id="c_name" placeholder="บริษัท ABC จำกัด"/></div>
+          <div class="field"><label class="field-label">หน่วยงาน <span class="req">*</span></label><input type="text" id="c_name" placeholder="บริษัท ABC จำกัด"/></div>
           <div class="field"><label class="field-label">เบอร์โทร <span class="req">*</span></label><input type="tel" id="c_tel" placeholder="081-xxx-xxxx"/></div>
           <div class="field full-col"><label class="field-label">ที่อยู่ / หมายเหตุ</label><input type="text" id="c_addr" placeholder="เช่น ลำลูกกา ปทุมธานี"/></div>
         </div>
@@ -6526,7 +6526,7 @@ window.YARD = (function(){
       <button onclick="closeCpModal()" style="border:none;background:none;font-size:20px;cursor:pointer;color:#94A3B8;">✕</button>
     </div>
     <div style="display:grid;gap:12px;">
-      <div class="field"><label class="field-label">เลข Order <span class="req">*</span></label><input type="text" id="cp_order" placeholder="เช่น I18-183"/></div>
+      <div class="field"><label class="field-label">เลขรับงาน <span class="req">*</span></label><input type="text" id="cp_order" placeholder="เช่น I18-183"/></div>
       <div class="field"><label class="field-label">ชนิดเสา <span class="req">*</span></label><select id="cp_pileType" class="filter-sel" style="width:100%;"><option value="">— เลือก —</option></select></div>
       <div class="field"><label class="field-label">รายละเอียด/สเปค</label><input type="text" id="cp_spec" placeholder="เช่น 8.00ม/ไม่เชื่อม"/></div>
       <div class="field"><label class="field-label">จำนวน <select id="cp_unit" class="unit-pick-local" title="หน่วยของรายการนี้"><option value="ต้น">ต้น</option><option value="ท่อน">ท่อน</option></select> <span class="req">*</span></label><input type="number" id="cp_qty" min="1" placeholder="0"/></div>
@@ -6598,7 +6598,7 @@ window.YARD = (function(){
       <div class="form-grid">
         <div class="section-divider">📋 ข้อมูลลูกค้า</div>
         <div class="field">
-          <label class="field-label">ชื่อบริษัท / ลูกค้า <span class="req">*</span></label>
+          <label class="field-label">หน่วยงาน <span class="req">*</span></label>
           <input type="text" id="edit_customer" style="padding:9px 12px;border:1.5px solid #E5E7EB;border-radius:8px;font-size:13px;width:100%;outline:none;font-family:inherit;background:#F9FAFB;"/>
         </div>
         <div class="field">
@@ -6620,11 +6620,11 @@ window.YARD = (function(){
             <div style="font-size:11px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:.05em;">เพิ่มชนิดเสา</div>
             <div style="display:flex;flex-wrap:wrap;gap:8px;">
               <div class="field" style="min-width:150px;flex:2;"><label class="field-label">ชนิดเสา</label><select id="edit_f_type"><option value="">— เลือก —</option></select></div>
-              <div class="field" style="min-width:104px;flex:1;"><label class="field-label">จำนวน <select id="edit_f_unit" class="unit-pick-local" title="หน่วยของรายการนี้"><option value="ต้น">ต้น</option><option value="ท่อน">ท่อน</option></select></label><input type="number" id="edit_f_qty" min="1" placeholder="0" style="padding:7px 10px;border:1.5px solid #E5E7EB;border-radius:8px;font-size:13px;width:100%;outline:none;font-family:inherit;"/></div>
               <div class="field" style="min-width:80px;flex:1;"><label class="field-label">ความยาว</label><input type="text" id="edit_f_len" placeholder="เช่น 6m, 9m" style="padding:7px 10px;border:1.5px solid #E5E7EB;border-radius:8px;font-size:13px;width:100%;outline:none;font-family:inherit;"/></div>
               <div class="field" style="min-width:80px;flex:1;"><label class="field-label">เชื่อม</label><input type="text" id="edit_f_weld" placeholder="เช่น มี, ไม่มี" style="padding:7px 10px;border:1.5px solid #E5E7EB;border-radius:8px;font-size:13px;width:100%;outline:none;font-family:inherit;"/></div>
               <div class="field" style="min-width:80px;flex:1;"><label class="field-label">เหล็กเสริม</label><input type="text" id="edit_f_steel" placeholder="เช่น DB12" style="padding:7px 10px;border:1.5px solid #E5E7EB;border-radius:8px;font-size:13px;width:100%;outline:none;font-family:inherit;"/></div>
               <div class="field" style="min-width:70px;flex:1;"><label class="field-label">บ่า</label><input type="text" id="edit_f_ba" placeholder="เช่น มี, ไม่มี" style="padding:7px 10px;border:1.5px solid #E5E7EB;border-radius:8px;font-size:13px;width:100%;outline:none;font-family:inherit;"/></div>
+              <div class="field" style="min-width:104px;flex:1;"><label class="field-label">จำนวน <select id="edit_f_unit" class="unit-pick-local" title="หน่วยของรายการนี้"><option value="ต้น">ต้น</option><option value="ท่อน">ท่อน</option></select></label><input type="number" id="edit_f_qty" min="1" placeholder="0" style="padding:7px 10px;border:1.5px solid #E5E7EB;border-radius:8px;font-size:13px;width:100%;outline:none;font-family:inherit;"/></div>
               <div class="field" style="min-width:100px;flex:2;"><label class="field-label">เพิ่มเติม</label><input type="text" id="edit_f_extra" placeholder="เช่น ท้อง, ลูกตั้ง" style="padding:7px 10px;border:1.5px solid #E5E7EB;border-radius:8px;font-size:13px;width:100%;outline:none;font-family:inherit;"/></div>
               <div class="field" style="min-width:90px;flex:1;"><label class="field-label">ราคา/ต้น <span style="font-weight:400;color:#9CA3AF;">(บาท)</span></label><input type="number" id="edit_f_price" min="0" step="0.01" placeholder="เช่น 850" style="padding:7px 10px;border:1.5px solid #E5E7EB;border-radius:8px;font-size:13px;width:100%;outline:none;font-family:inherit;"/></div>
               <div class="field" style="align-self:flex-end;flex-shrink:0;"><button class="btn btn-ghost btn-sm" onclick="editAddItem()" style="white-space:nowrap;">+ เพิ่มรายการ</button></div>
@@ -6974,10 +6974,10 @@ window.YARD = (function(){
     <span class="mob-nav-icon">🏠</span><span>หน้าแรก</span>
   </div>
   <div class="mob-nav-item sale-only" id="mnav-form" onclick="goTab('form',document.getElementById('nav-form'))">
-    <span class="mob-nav-icon">📱</span><span>ฝ่ายขาย</span>
+    <span class="mob-nav-icon">📱</span><span>ใบส่งสินค้า</span>
   </div>
   <div class="mob-nav-item" id="mnav-status" onclick="goTab('status',document.getElementById('nav-status'))">
-    <span class="mob-nav-icon">📋</span><span>สถานะ</span>
+    <span class="mob-nav-icon">📋</span><span>หน่วยงาน</span>
     <div class="mob-nav-badge" id="mnav-status-badge"></div>
   </div>
   <div class="mob-nav-item sale-only" id="mnav-proderr" onclick="goTab('proderr',document.getElementById('nav-proderr'))">
@@ -7868,7 +7868,7 @@ function checkSpecSync(pileName) {
             + ' · ยอดรวมที่บันทึกไว้ = ' + (getStock()[pile] || 0));
   return specs;
 }
-// จับคู่เลข Order กับ error แบบทั้งคำ (กัน ORD-1 ไปชนกับ ORD-10)
+// จับคู่เลขรับงาน กับ error แบบทั้งคำ (กัน ORD-1 ไปชนกับ ORD-10)
 function _orderMatch(errOrder, orderNum) {
   if (!errOrder || !orderNum) return false;
   const eo = String(errOrder).trim(), on = String(orderNum).trim();
@@ -7954,7 +7954,7 @@ function auditDeleteSelected() {
     .catch(() => showToast('⚠️ ลบไม่สำเร็จ ลองใหม่'));
 }
 
-// [FIX#15] incCtr() ถูกลบ — ไม่มีที่ไหนเรียก (เลข Order มาจากช่องกรอกเอง หรือ PENDING-timestamp)
+// [FIX#15] incCtr() ถูกลบ — ไม่มีที่ไหนเรียก (เลขรับงาน มาจากช่องกรอกเอง หรือ PENDING-timestamp)
 
 // ══════════════════════════════════════════════════════════════
 // ── แหล่งข้อมูลจริงแหล่งเดียว = "การ์ดเสา" (custPoles) ─────────
@@ -8571,8 +8571,8 @@ function fillCustomerFromDB() {
 const PERM_SECTIONS = [
   { id:'overview',    icon:'📊', label:'สรุปภาพรวม',   type:'ve'     },
   { id:'dashboard',   icon:'📈', label:'Dashboard',     type:'toggle' },
-  { id:'sale',        icon:'🛒', label:'ฝ่ายขาย',       type:'toggle' },
-  { id:'orderstatus', icon:'📋', label:'สถานะออเดอร์', type:'ved'    },
+  { id:'sale',        icon:'🛒', label:'ใบส่งสินค้า',       type:'toggle' },
+  { id:'orderstatus', icon:'📋', label:'หน่วยงาน', type:'ved'    },
   { id:'production',  icon:'🏭', label:'ฝ่ายผลิต',     type:'ved'    },
   { id:'shipping',    icon:'🚚', label:'ฝ่ายขนส่ง',    type:'ved'    },
   { id:'stock',       icon:'📦', label:'ฝ่ายสต็อก',    type:'ved'    },
@@ -9118,12 +9118,12 @@ function submitOrder() {
   if (manualNum) {
     const duplicate = getOrders().find(o => o.orderNum === manualNum);
     if (duplicate) {
-      alert('⚠️ เลข Order "' + manualNum + '" มีอยู่แล้วในระบบ กรุณาใช้เลขอื่น');
+      alert('⚠️ เลขรับงาน "' + manualNum + '" มีอยู่แล้วในระบบ กรุณาใช้เลขอื่น');
       btn.disabled = false; btn.textContent = '✓ ส่ง Order';
       return;
     }
   }
-  // ── ไม่กรอกเลข Order = ออเดอร์ "รอคอนเฟิร์ม" (รอลูกค้ายืนยัน) ──
+  // ── ไม่กรอกเลขรับงาน = ออเดอร์ "รอคอนเฟิร์ม" (รอลูกค้ายืนยัน) ──
   const isPending = !manualNum;
   const finalOrderNum = manualNum || ('PENDING-' + Date.now() + '-' + Math.floor(Math.random()*1000));
 
@@ -9200,7 +9200,7 @@ function submitOrder() {
       '<strong>' + _esc(customer) + '</strong> · ' + _esc(tel) + '<br>'
       + _esc(pileLabel) + ' · รวม ' + totalQtyLabel + valPart
       + '<br>📍 ' + _esc(order.site) + '<br>📅 วันส่ง: ' + _esc(order.deliveryDate)
-      + (isPending ? '<br><span style="color:#C2410C;font-weight:700;">⏳ ยังไม่ลงเลข Order — รอลูกค้าคอนเฟิร์ม แล้วค่อยกด "✅ คอนเฟิร์ม" ในหน้าสถานะเพื่อใส่เลข</span>' : '');
+      + (isPending ? '<br><span style="color:#C2410C;font-weight:700;">⏳ ยังไม่ลงเลขรับงาน — รอลูกค้าคอนเฟิร์ม แล้วค่อยกด "✅ คอนเฟิร์ม" ในหน้าสถานะเพื่อใส่เลข</span>' : '');
 
     const navStatus = document.getElementById('nav-status'); if (navStatus) navStatus.classList.add('has-new');
     updateHeaderCount();
@@ -9612,13 +9612,13 @@ const PILE_PALETTE = [
 ];
 
 // ══════════════════════════════════════════════════════════════
-// ── ค้นหา Order — ค้นเฉพาะ "เลข Order" กับ "ชนิดเสา" เท่านั้น ───
+// ── ค้นหา Order — ค้นเฉพาะ "เลขรับงาน" กับ "ชนิดเสา" เท่านั้น ───
 // พิมพ์หลายคำ = ต้องเจอครบทุกคำ · ไม่สนตัวพิมพ์เล็กใหญ่
 // ไม่สนเครื่องหมายคั่น (พิมพ์ 69202 เจอ 69/202)
 // ══════════════════════════════════════════════════════════════
 function _searchCompact(s) { return s.replace(/[^0-9a-z\u0E00-\u0E7F]/g, ''); }
 
-// เก็บเฉพาะฟิลด์ที่อนุญาตให้ค้น: เลข Order + ชนิดเสาของทุกรายการ
+// เก็บเฉพาะฟิลด์ที่อนุญาตให้ค้น: เลขรับงาน + ชนิดเสาของทุกรายการ
 function orderSearchBlob(o) {
   const out = [];
   if (o.orderNum) out.push(String(o.orderNum));
@@ -9834,7 +9834,7 @@ function renderOrders() {
               <col style="width:10%"><col style="width:13%"><col style="width:11%">
             </colgroup>
             <thead><tr>
-              <th>เลข Order</th><th>ลูกค้า</th><th>สเปค</th>
+              <th>เลขรับงาน</th><th>ลูกค้า</th><th>สเปค</th>
               <th>สั่ง</th><th>ผลิต / ส่ง</th>
               <th>กำหนดส่ง</th><th>ที่อยู่ไซต์งาน</th><th>Sale / หมายเหตุ</th>
             </tr></thead><tbody>`;
@@ -9974,7 +9974,7 @@ function renderOrders() {
     const avail      = stockTotal - reserved;
     const availColor = avail < 0 ? '#991B1B' : avail < (_cfg.stockLow||15) ? '#854D0E' : '#166534';
 
-    // มัดรายการตามเลขออเดอร์ (ชนิดเดียวกันอยู่ด้วยกัน แยกด้วยเลขออเดอร์)
+    // มัดรายการตามเลขรับงาน (ชนิดเดียวกันอยู่ด้วยกัน แยกด้วยเลขรับงาน)
     const byOrder  = {};
     const orderArr = [];
     entries.forEach(e => {
@@ -10212,7 +10212,7 @@ function editDelivered(orderNum) {
 }
 
 // ── Accept Order by Production ─────────────────────────────────
-// ── ออเดอร์รอคอนเฟิร์ม (ยังไม่ลงเลข Order) ─────────────────────
+// ── ออเดอร์รอคอนเฟิร์ม (ยังไม่ลงเลขรับงาน) ─────────────────────
 function isPendingOrder(o) {
   return !!o && (o.pending === true || (o.status || '') === 'รอคอนเฟิร์ม');
 }
@@ -10235,7 +10235,7 @@ function _pendingSectionHTML(pendingOrders) {
   const cards = pendingOrders.map(o => {
     const valDisp = o.orderValue > 0 ? ' · มูลค่า ' + o.orderValue.toLocaleString('th-TH') + ' ฿' : '';
     let btns = '';
-    if (canChg) btns += `<button onclick="confirmOrder(${_jsq(o.orderNum)})" style="padding:6px 14px;font-size:12px;font-weight:800;background:#16A34A;color:#fff;border:none;border-radius:8px;cursor:pointer;">✅ คอนเฟิร์ม + ใส่เลข Order</button>`;
+    if (canChg) btns += `<button onclick="confirmOrder(${_jsq(o.orderNum)})" style="padding:6px 14px;font-size:12px;font-weight:800;background:#16A34A;color:#fff;border:none;border-radius:8px;cursor:pointer;">✅ คอนเฟิร์ม + ใส่เลขรับงาน</button>`;
     // 📄 ใบเสนอราคา — โชว์เฉพาะ Admin กับคนที่คีย์ออเดอร์ใบนี้เอง
     if (canSeeQuotation(o)) btns += `<button onclick="openQuotationFor(${_jsq(o.orderNum)})" style="padding:6px 12px;font-size:12px;font-weight:700;background:#EFF6FF;color:#1D4ED8;border:none;border-radius:8px;cursor:pointer;">📄 ใบเสนอราคา</button>`;
     btns += `<button onclick="openIntakeFor(${_jsq(o.orderNum)})" style="padding:6px 12px;font-size:12px;font-weight:700;background:#FEF3C7;color:#92400E;border:none;border-radius:8px;cursor:pointer;">📋 ใบรับงาน</button>`;
@@ -10254,24 +10254,24 @@ function _pendingSectionHTML(pendingOrders) {
       <div style="width:12px;height:12px;border-radius:50%;background:#F97316;flex-shrink:0;"></div>
       <div>
         <div class="card-title" style="color:#C2410C;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">⏳ รอคอนเฟิร์ม <span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;background:#FFEDD5;color:#C2410C;">${pendingOrders.length} รายการ</span></div>
-        <div class="card-sub">ออเดอร์ที่ส่งใบเสนอราคาแล้ว รอลูกค้ายืนยัน — กด "✅ คอนเฟิร์ม" เพื่อใส่เลข Order และเริ่มงาน</div>
+        <div class="card-sub">ออเดอร์ที่ส่งใบเสนอราคาแล้ว รอลูกค้ายืนยัน — กด "✅ คอนเฟิร์ม" เพื่อใส่เลขรับงาน และเริ่มงาน</div>
       </div>
     </div>
     <div style="padding:12px;display:flex;flex-direction:column;gap:10px;">${cards}</div>
   </div>`;
 }
 
-// กดคอนเฟิร์ม → ใส่เลข Order จริง แล้วเปลี่ยนสถานะเป็น "รับ Order แล้ว"
+// กดคอนเฟิร์ม → ใส่เลขรับงาน จริง แล้วเปลี่ยนสถานะเป็น "รับ Order แล้ว"
 function confirmOrder(orderNum) {
   if (!canDo('change_order_status')) { showToast('⛔ คุณไม่มีสิทธิ์เปลี่ยนสถานะ'); return; }
   const orders = getOrders(), o = orders.find(x => x.orderNum === orderNum);
   if (!o) return;
-  let num = prompt('✅ คอนเฟิร์มออเดอร์ของ ' + (o.customer || '') + '\n\nกรอกเลข Order (เช่น SUD-001, SO-2526-001):', '');
+  let num = prompt('✅ คอนเฟิร์มออเดอร์ของ ' + (o.customer || '') + '\n\nกรอกเลขรับงาน (เช่น SUD-001, SO-2526-001):', '');
   if (num === null) return;               // กดยกเลิก
   num = num.trim();
-  if (!num) { alert('กรุณากรอกเลข Order'); return; }
+  if (!num) { alert('กรุณากรอกเลขรับงาน'); return; }
   if (orders.some(x => x !== o && x.orderNum === num)) {
-    alert('⚠️ เลข Order "' + num + '" มีอยู่แล้วในระบบ กรุณาใช้เลขอื่น'); return;
+    alert('⚠️ เลขรับงาน "' + num + '" มีอยู่แล้วในระบบ กรุณาใช้เลขอื่น'); return;
   }
   o.orderNum = num;
   o.status   = 'รับ Order แล้ว';
@@ -10330,7 +10330,7 @@ function addIntakeRow() {
   document.getElementById('jw_rows').appendChild(_makeIntakeRow('', '', '', ''));
 }
 
-// เปิดใบรับงานจากเลขออเดอร์
+// เปิดใบรับงานจากเลขรับงาน
 function openIntakeFor(orderNum) {
   const o = getOrders().find(x => x.orderNum === orderNum);
   if (!o) { showToast('⚠️ ไม่พบออเดอร์'); return; }
@@ -11567,7 +11567,7 @@ function renderProdLogHistory() {
         const orderDisp = isStock ? '📦 ผลิตเพิ่มสต็อก' : l.orderNum;
         const custFull = isStock ? '' : (getOrders().find(o=>o.orderNum===l.orderNum)?.customer||'');
         const custLine = custFull ? ` <span style="font-size:11px;color:#64748B;font-weight:400;">· ${custFull}</span>` : '';
-        // มือถือ: แสดงเฉพาะ เลขออเดอร์ + ชื่อบริษัท + ชนิดเสา — แตะเพื่อดูรายละเอียดทั้งหมด
+        // มือถือ: แสดงเฉพาะ เลขรับงาน + ชื่อบริษัท + ชนิดเสา — แตะเพื่อดูรายละเอียดทั้งหมด
         return _divM + `<div class="mob-pc mob-pc-clk" onclick="openProdLogDetail(${idx})">
           <div class="mob-pc-top"><span class="mob-pc-order">${orderDisp}${custLine}</span><span class="mob-pc-date">${dateStr}</span></div>
           <div class="mob-pc-pile"><span>${l.pileType}</span><span class="mob-pc-chev">›</span></div>
@@ -11848,8 +11848,8 @@ function renderHistorySummary() {
   });
 
   if (!allOrders.length) {
-    box.innerHTML = '<div style="text-align:center;padding:40px 20px;color:#94A3B8;font-size:13px;">ยังไม่มีออเดอร์ · เพิ่มออเดอร์ที่แท็บสถานะ Order</div>';
-    if (tbody) tbody.innerHTML = '<tr class="table-empty"><td colspan="8">ยังไม่มีออเดอร์ · เพิ่มออเดอร์ที่แท็บสถานะ Order</td></tr>';
+    box.innerHTML = '<div style="text-align:center;padding:40px 20px;color:#94A3B8;font-size:13px;">ยังไม่มีออเดอร์ · เพิ่มออเดอร์ที่แท็บหน่วยงาน</div>';
+    if (tbody) tbody.innerHTML = '<tr class="table-empty"><td colspan="8">ยังไม่มีออเดอร์ · เพิ่มออเดอร์ที่แท็บหน่วยงาน</td></tr>';
     if (sub) sub.textContent = 'ยังไม่มีรายการ';
     return;
   }
@@ -12168,7 +12168,7 @@ function exportHistoryCSV() {
     });
   });
   downloadCSV('order_history_' + new Date().toISOString().slice(0,10) + '.csv',
-    ['เลข Order','วันที่จบ','ลูกค้า','เบอร์โทร','Sale','ชนิดเสา','รายละเอียดเสา','จำนวน','ส่งแล้ว','หมายเหตุ'], rows);
+    ['เลขรับงาน','วันที่จบ','ลูกค้า','เบอร์โทร','Sale','ชนิดเสา','รายละเอียดเสา','จำนวน','ส่งแล้ว','หมายเหตุ'], rows);
   showToast('📥 Export ประวัติ Order เรียบร้อย!');
 }
 
@@ -12430,14 +12430,14 @@ function _renderCpOnlineGrouped(el, list, pileName, emptyMsg) {
   const shown = list.filter(m => (m.qty || 0) > 0 || (m.ordQty || 0) > 0);
   if (!shown.length) { el.innerHTML = '<div class="sdc-empty">' + emptyMsg + '</div>'; return; }
 
-  // map เลขออเดอร์ → ชื่อลูกค้า
+  // map เลขรับงาน → ชื่อลูกค้า
   const custMap = {};
   (getOrders() || []).forEach(o => {
     const on = String(o.orderNum || '').trim();
     if (on) custMap[on] = o.customer || '';
   });
 
-  // จัดกลุ่มตามเลขออเดอร์
+  // จัดกลุ่มตามเลขรับงาน
   const groups = {};
   shown.forEach(m => {
     const on = String(m.orderNum || 'ไม่ระบุ').trim() || 'ไม่ระบุ';
@@ -12518,7 +12518,7 @@ function _renderCpPanel(el, list, panel, pileName, emptyMsg) {
   const isOn   = (panel === 'online');
 
   // [FIX#B30] ป้ายบอกที่มาของของในแถวนั้น — เศษจากสต็อกเก่า หรือ ผลิตขึ้นมาให้ออเดอร์นี้
-  // (วางไว้บรรทัดชิปด้านล่าง เพราะช่องเลขออเดอร์แคบเกินไป ตัวหนังสือจะโดนตัดหาย)
+  // (วางไว้บรรทัดชิปด้านล่าง เพราะช่องเลขรับงานแคบเกินไป ตัวหนังสือจะโดนตัดหาย)
   const srcTag = m => {
     if (!isOn || m.virtual || !(m.qty > 0)) return '';
     return m.src === 'S'
@@ -12712,7 +12712,7 @@ function submitCustPole() {
   const qty      = parseInt(document.getElementById('cp_qty').value) || 0;
   const note     = document.getElementById('cp_note').value.trim();
   const unit     = _unitOf(document.getElementById('cp_unit') && document.getElementById('cp_unit').value);
-  if (!orderNum || !pileType || qty <= 0) { alert('กรุณากรอกเลข Order, ชนิดเสา, และจำนวนให้ครบ'); return; }
+  if (!orderNum || !pileType || qty <= 0) { alert('กรุณากรอกเลขรับงาน, ชนิดเสา, และจำนวนให้ครบ'); return; }
   const item = { id: 'cp_'+Date.now(), orderNum, pileType, spec, qty, unit, note, online: true, createdAt: Date.now() };
   saveSingleCustPole(item);
   // [FIX#S4] sync cache ทันที — ต้องกันซ้ำ เพราะ Firebase ยิง event ของ local write
@@ -12768,7 +12768,7 @@ function toggleCpOffline(id) {
   const item = arr.find(x => x.id === id);
   if (!item) return;
   const _u = _unitOf(item.unit);   // [FIX#S12] ใช้หน่วยจริงของการ์ด
-  if (!confirm('ยืนยันย้าย "' + item.pileType + '" (' + item.qty + ' ' + _u + ') จาก Order ' + item.orderNum + '\nไปยังเสาค้างสต็อก?\n\nเลข Order จะถูกลบออก เหลือแค่รายละเอียดเสา')) return;
+  if (!confirm('ยืนยันย้าย "' + item.pileType + '" (' + item.qty + ' ' + _u + ') จาก Order ' + item.orderNum + '\nไปยังเสาค้างสต็อก?\n\nเลขรับงาน จะถูกลบออก เหลือแค่รายละเอียดเสา')) return;
   const _prevOrder = item.orderNum;
   item.online = false;
   item.orderNum = '';
@@ -12789,7 +12789,7 @@ function toggleCpOfflineAll(ids) {
   if (!items.length) return;
   const first = items[0];
   const _uA = _unitOf(first.unit);   // [FIX#S12]
-  if (!confirm('ยืนยันย้าย "' + first.pileType + '" ' + ids.length + ' รายการ (Order ' + first.orderNum + ')\nไปยังเสาค้างสต็อก?\n\nเลข Order จะถูกลบออก เหลือแค่รายละเอียดเสา')) return;
+  if (!confirm('ยืนยันย้าย "' + first.pileType + '" ' + ids.length + ' รายการ (Order ' + first.orderNum + ')\nไปยังเสาค้างสต็อก?\n\nเลขรับงาน จะถูกลบออก เหลือแค่รายละเอียดเสา')) return;
   const _prevOrder = first.orderNum, _sumQty = items.reduce((s,x)=>s+(x.qty||0),0);
   items.forEach(item => { item.online = false; item.orderNum = ''; delete item.autoRes; saveSingleCustPole(item); });
   // [ปิดจองอัตโนมัติ] ไม่ต้อง block แล้ว
@@ -13761,7 +13761,7 @@ function closeBill(orderNum) {
   saveOrders(newOrders);
 
   // [FIX#B13] ปลดเสาที่ยัง "จอง" ให้ออเดอร์ใบนี้ กลับเป็นเสาค้างสต็อก
-  // เดิมจบบิลแล้วการ์ดยังผูกกับเลขออเดอร์ที่ไม่มีอยู่แล้ว → ของค้างเป็น "เสากำพร้า"
+  // เดิมจบบิลแล้วการ์ดยังผูกกับเลขรับงานที่ไม่มีอยู่แล้ว → ของค้างเป็น "เสากำพร้า"
   // นับรวมอยู่ในยอดกอง (ดูเหมือนมีของ) แต่เบิกไปใช้กับออเดอร์อื่นไม่ได้เลย
   // (ฟังก์ชันลบออเดอร์เก็บกวาดส่วนนี้อยู่แล้ว แต่จบบิลตกหล่นไป)
   const _cpLeft = getCustPoles().filter(cp =>
@@ -13888,7 +13888,7 @@ function exportOrdersCSV() {
   });
   downloadCSV(
     `orders_${new Date().toISOString().slice(0,10)}.csv`,
-    ['เลข Order','ลูกค้า','เบอร์โทร','Sale','ชนิดเสา','จำนวน (ต้น)','ส่งแล้ว (ต้น)','รายละเอียดเสา','วันต้องการ','สถานะ','ไซต์งาน','หมายเหตุ'],
+    ['เลขรับงาน','ลูกค้า','เบอร์โทร','Sale','ชนิดเสา','จำนวน (ต้น)','ส่งแล้ว (ต้น)','รายละเอียดเสา','วันต้องการ','สถานะ','ไซต์งาน','หมายเหตุ'],
     rows
   );
   showToast('📥 Export Orders เรียบร้อย!');
@@ -15857,7 +15857,7 @@ function deleteOrder(orderNum) {
 
 function buildOrdersSheet() {
   const orders = getOrders();
-  const headers = ['เลข Order','วันที่สร้าง','ลูกค้า','เบอร์โทร','Sale','ชนิดเสา','จำนวน (ต้น)','ส่งแล้ว (ต้น)','รายละเอียดเสา','วันต้องการ','สถานะ','ไซต์งาน','หมายเหตุ'];
+  const headers = ['เลขรับงาน','วันที่สร้าง','ลูกค้า','เบอร์โทร','Sale','ชนิดเสา','จำนวน (ต้น)','ส่งแล้ว (ต้น)','รายละเอียดเสา','วันต้องการ','สถานะ','ไซต์งาน','หมายเหตุ'];
   const data = [headers];
   orders.forEach(o => {
     const items = getOrderItems(o);
@@ -15889,7 +15889,7 @@ function buildOrdersSheet() {
 
 function buildHistorySheet() {
   const hist = getHistory();
-  const headers = ['เลข Order','วันที่จบ','ลูกค้า','เบอร์โทร','Sale','ชนิดเสา','รายละเอียดเสา','จำนวน (ต้น)','ส่งแล้ว','หมายเหตุ'];
+  const headers = ['เลขรับงาน','วันที่จบ','ลูกค้า','เบอร์โทร','Sale','ชนิดเสา','รายละเอียดเสา','จำนวน (ต้น)','ส่งแล้ว','หมายเหตุ'];
   const data = [headers];
   hist.forEach(h => {
     const items = h.archivedItems || getOrderItems(h);
@@ -17356,7 +17356,7 @@ function printQuotation(){
       if (typeof _cache!=="undefined" && _cache.yardState!==null) STATE = _cache.yardState || {};
       else STATE = JSON.parse(localStorage.getItem("sud_yard_state_v1") || "{}") || {};
     }catch(e){ STATE = {}; }
-    // map[สเปคเต็ม][เลขออเดอร์] = { A, B, C, gongs:[{id,lane,qty,unit}] }
+    // map[สเปคเต็ม][เลขรับงาน] = { A, B, C, gongs:[{id,lane,qty,unit}] }
     // แยกตามออเดอร์ที่ของแต่ละก้อนติดมา (inOrder = "#000, #001") → โชว์เฉพาะของที่มาจากออเดอร์นั้น
     var map = {};
     Object.keys(STATE).forEach(function(id){
@@ -17495,7 +17495,7 @@ function printQuotation(){
       + '<th>แพ1<span class="ln">ลาน A</span></th>'
       + '<th>แพ2<span class="ln">ลาน B</span></th>'
       + '<th>แพ3<span class="ln">ลาน C</span></th>'
-      + '<th class="job-h">หน่วยงาน / เลขออเดอร์</th>'
+      + '<th class="job-h">หน่วยงาน / เลขรับงาน</th>'
       + '<th>สั่ง</th>'
       + '<th>ส่ง</th>'
       + '<th>เหลือ</th>'
