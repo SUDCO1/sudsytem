@@ -14,7 +14,7 @@ python3 -I tests/extract.py || exit 1
 echo
 
 FAILED=0
-for suite in tests/syntax.test.js tests/manual-qty.test.js tests/other-views.test.js; do
+for suite in tests/syntax.test.js tests/manual-qty.test.js tests/other-views.test.js tests/reserve.test.js; do
   echo "── $(basename "$suite") ──"
   if osascript -l JavaScript "$suite"; then
     echo

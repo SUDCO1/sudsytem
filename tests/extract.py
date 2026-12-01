@@ -54,7 +54,14 @@ def main():
     io.open(os.path.join(BUILD, "tag-cell.js"), "w", encoding="utf-8").write(
         chunk(html, "const tagCell = m => {", "\n  };"))
 
-    print("แกะโค้ดแล้ว: %d บล็อก + deliveredBar + tagCell" % len(blocks))
+    # ยอดส่งจริง + การจองสต็อก (getOrderItems .. getReservedStockByUnit)
+    io.open(os.path.join(BUILD, "reserve.js"), "w", encoding="utf-8").write(
+        chunk(html, "function getOrderItems(o) {", "// ── Date / ID Helpers"))
+    # แผงงานในลานสต็อก (_autoResOrderActive .. autoResJobs)
+    io.open(os.path.join(BUILD, "yard-jobs.js"), "w", encoding="utf-8").write(
+        chunk(html, "function _autoResOrderActive(o) {", '// วาดแผง "งาน/ออเดอร์ของกองนี้"'))
+
+    print("แกะโค้ดแล้ว: %d บล็อก + deliveredBar + tagCell + reserve + yard-jobs" % len(blocks))
     return 0
 
 

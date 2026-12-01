@@ -8329,20 +8329,54 @@ function syncItemsDelivered(o, total) {
   o.items.forEach((it, i) => { it.delivered = parts[i] || 0; });
 }
 
+// ✍️ ยอดส่งที่ "ออกผ่านขนส่งจริง" เท่านั้น — หักส่วนที่คีย์มือออก
+// คีย์มือคือการลงเลขเฉย ๆ ของยังกองอยู่ในลาน งานที่ต้องดูของจริง
+// (จองสต็อก · แผงงานในลาน) จึงต้องใช้ตัวนี้ ไม่ใช่ยอดรวม
+function realDelivered(o, it, idx) {
+  const d = itemDelivered(o, it, idx);
+  const m = (typeof _fdDeltaOf === 'function') ? (+_fdDeltaOf(o && o.orderNum, idx) || 0) : 0;
+  return Math.max(0, d - m);
+}
+// ยอดส่งจริงทั้งใบ (หักคีย์มือทุกรายการ)
+function realOrderDelivered(o) {
+  if (!o) return 0;
+  try { return getOrderItems(o).reduce((s, it, i) => s + realDelivered(o, it, i), 0); }
+  catch (e) { return getOrderDelivered(o); }
+}
+// ใบนี้ยังมีของที่ต้องเอาออกจากลานจริง ๆ อยู่ไหม (ไม่นับที่คีย์มือ)
+function hasRealWorkLeft(o) {
+  if (!o) return false;
+  try { return getOrderItems(o).some((it, i) => (getItemProdTarget(it) - realDelivered(o, it, i)) > 0); }
+  catch (e) { return false; }
+}
+// ✍️ ใบนี้มีคีย์มือค้างอยู่ไหม
+function hasManualQty(o) {
+  if (!o || typeof _fdDeltaOf !== 'function') return false;
+  try { return getOrderItems(o).some((it, i) => (+_fdDeltaOf(o.orderNum, i) || 0) > 0); }
+  catch (e) { return false; }
+}
+
 // ── Reserved Stock (from active orders at or past "กำลังผลิต") ──
 // สถานะ 0-1 (รับ/ยืนยัน) ยังไม่จองสต็อก เพื่อไม่ให้ตัวเลขต่ำเกินจริง
 const RESERVE_FROM_STATUS = ['กำลังผลิต','พร้อมส่ง','ระหว่างขนส่ง','ส่งแล้วบางส่วน'];
+// ✍️ ใบที่เด้งเป็น "ส่งครบ" เพราะคีย์มือ ของจริงยังค้างลาน → ต้องจองไว้เหมือนเดิม
+function reserveStatusOK(o, st) {
+  st = st || (o && o.status) || 'รับ Order แล้ว';
+  if (RESERVE_FROM_STATUS.includes(st)) return true;
+  return (st === 'ส่งครบ' || st === 'ส่งครบแล้ว') && hasRealWorkLeft(o);
+}
 function getReservedStock() {
   // BugFix#6: use per-item delivered instead of uniform doneRatio
   const reserved = {};
   getOrders().forEach(o => {
     const st = o.status || 'รับ Order แล้ว';
-    if (!RESERVE_FROM_STATUS.includes(st)) return;
+    if (!reserveStatusOK(o, st)) return;
     const items = getOrderItems(o);
     if (o.items && o.items.length > 0) {
       // Multi-item or tracked items: use exact per-item remaining
       items.forEach((item, _i) => {
-        const rem = Math.max(0, getItemProdTarget(item) - itemDelivered(o, item, _i));   // [FIX#B4] นับเป็นท่อนให้ตรงกับสต็อก/ยอดส่ง
+        // ✍️ ใช้ยอดส่งจริง — ที่คีย์มือไว้ของยังอยู่ในลาน ต้องจองให้เหมือนเดิม
+        const rem = Math.max(0, getItemProdTarget(item) - realDelivered(o, item, _i));   // [FIX#B4] นับเป็นท่อนให้ตรงกับสต็อก/ยอดส่ง
         if (rem > 0 && item.pileType && item.pileType !== '-') {
           reserved[item.pileType] = (reserved[item.pileType]||0) + rem;
         }
@@ -8351,7 +8385,7 @@ function getReservedStock() {
       // Legacy single-item fallback (no per-item tracking)
       const totalQty = items.reduce((s, it) => s + (it.qty||0), 0);
       if (totalQty === 0) return;
-      const doneRatio = Math.min(1, getOrderDelivered(o) / totalQty);
+      const doneRatio = Math.min(1, realOrderDelivered(o) / totalQty);
       items.forEach(item => {
         const rem = Math.round((item.qty||0) * (1 - doneRatio));
         if (rem > 0 && item.pileType && item.pileType !== '-') {
@@ -8375,17 +8409,17 @@ function getReservedStockByUnit() {
   };
   getOrders().forEach(o => {
     const st = o.status || 'รับ Order แล้ว';
-    if (!RESERVE_FROM_STATUS.includes(st)) return;
+    if (!reserveStatusOK(o, st)) return;
     const items = getOrderItems(o);
     if (o.items && o.items.length > 0) {
       items.forEach((item, _i) => {
-        const rem = Math.max(0, getItemProdTarget(item) - itemDelivered(o, item, _i));
+        const rem = Math.max(0, getItemProdTarget(item) - realDelivered(o, item, _i));   // ✍️ ยอดส่งจริง
         _add(item.pileType, item.unit, rem);
       });
     } else {
       const totalQty = items.reduce((s, it) => s + (it.qty||0), 0);
       if (totalQty === 0) return;
-      const doneRatio = Math.min(1, getOrderDelivered(o) / totalQty);
+      const doneRatio = Math.min(1, realOrderDelivered(o) / totalQty);
       items.forEach(item => {
         const rem = Math.round((item.qty||0) * (1 - doneRatio));
         _add(item.pileType, item.unit, rem);
@@ -14569,12 +14603,17 @@ function _cardLenEq(card, key) {
 function _autoResOrderActive(o) {
   if (!o || isPendingOrder(o) || o._noAutoRes) return false;
   if (o._forceRes) return true;   // สั่งจองเองจากปุ่ม "⚡ จองเลย"
-  return RESERVE_FROM_STATUS.includes(o.status || 'รับ Order แล้ว');
+  return reserveStatusOK(o);
 }
 // ออเดอร์ที่ "ยังต้องส่ง" ทั้งหมด — ใช้โชว์ในแผงงาน (กว้างกว่าเกณฑ์จอง)
 const _JOB_DONE_ST = ['ส่งครบ', 'ส่งครบแล้ว', 'ยกเลิก', 'จบบิล'];
 function _autoResOrderOpen(o) {
-  return !!o && !isPendingOrder(o) && !_JOB_DONE_ST.includes(o.status || '');
+  if (!o || isPendingOrder(o)) return false;
+  const st = o.status || '';
+  if (st === 'ยกเลิก' || st === 'จบบิล') return false;
+  // ✍️ ใบที่ "ส่งครบ" เพราะคีย์มือ ของจริงยังต้องเอาออกจากลาน → ยังเป็นงานค้าง
+  if (st === 'ส่งครบ' || st === 'ส่งครบแล้ว') return hasRealWorkLeft(o);
+  return true;
 }
 
 // ── รายการ "งาน/ออเดอร์" ของกองนี้ (โชว์ทุกใบที่ยังต้องส่ง ไม่ว่าจะจองได้หรือยัง) ──
@@ -14585,14 +14624,16 @@ function autoResJobs(pileName) {
     getOrderItems(o).forEach((it, idx) => {
       const pile = it.pileType || o.pileType || '';
       if (pile !== pileName) return;
-      const need = Math.max(0, (it.qty || 0) - itemDelivered(o, it, idx));   // [FIX#B4]
+      // ✍️ ใช้ยอดส่งจริง — ที่คีย์มือไว้ของยังไม่ได้ออกจากลาน งานยังค้าง
+      const need = Math.max(0, (it.qty || 0) - realDelivered(o, it, idx));   // [FIX#B4]
       if (need <= 0) return;
       rows.push({
         orderNum: o.orderNum || '-', customer: o.customer || '-', idx: idx,
         status: o.status || 'รับ Order แล้ว',
         spec: _specFullLabel(it.length, it.weld, it.steel, it.ba),
         base: it.length, weld: it.weld, steel: it.steel, ba: it.ba,
-        qty: it.qty || 0, delivered: itemDelivered(o, it, idx), need: need,
+        qty: it.qty || 0, delivered: realDelivered(o, it, idx), need: need,
+        manual: (typeof _fdDeltaOf === 'function') ? (+_fdDeltaOf(o.orderNum, idx) || 0) : 0,
         unit: _unitOf(it.unit),
         canReserveNow: _autoResOrderActive(o),
         blocked: !!o._noAutoRes
@@ -14653,7 +14694,9 @@ function renderSdJobs() {
       st = '<span style="color:#B91C1C;">⚠️ ของไม่พอ ขาด ' + short + '</span>';
     }
     return '<div class="sdj-row">'
-      + '<div class="sdj-ord">' + escHtml(j.orderNum) + '</div>'
+      + '<div class="sdj-ord">' + escHtml(j.orderNum)
+      +   (j.manual > 0 ? ' <span title="\u270d\ufe0f ใบนี้คีย์มือไว้ ' + j.manual + ' (ลงเลขเอง ไม่ผ่านขนส่ง) ของยังอยู่ในลาน" style="color:#dc2626;font-weight:800;">\u270d\ufe0f' + j.manual + '</span>' : '')
+      + '</div>'
       + '<div style="color:#334155;font-weight:600;overflow:hidden;text-overflow:ellipsis;">' + escHtml(j.customer) + '</div>'
       + '<div style="color:#475569;">' + escHtml(j.spec) + '</div>'
       + '<div class="sdj-num" data-unit-lock>' + j.need + '</div>'
