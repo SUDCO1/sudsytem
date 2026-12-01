@@ -491,12 +491,12 @@
       await sleep(220);
       openEditOrder('E-1');
       await sleep(120);
-      setVal('edit_date', '');
+      setVal('edit_customer', '');
       dialogLog.length = 0;
       submitEditOrder();
       await sleep(160);
       must(dialogLog.length === 1, 'ควรเตือน 1 ครั้ง แต่เตือน ' + dialogLog.length + ' ครั้ง');
-      must(dialogLog[0].indexOf('วันที่ต้องการรับสินค้า') >= 0,
+      must(dialogLog[0].indexOf('หน่วยงาน') >= 0,
            'ข้อความเตือนไม่บอกชื่อช่อง: ' + dialogLog[0]);
       closeEditOrder();
     } },
@@ -6637,7 +6637,7 @@ window.YARD = (function(){
           <input type="text" id="edit_site" style="padding:9px 12px;border:1.5px solid #E5E7EB;border-radius:8px;font-size:13px;width:100%;outline:none;font-family:inherit;background:#F9FAFB;"/>
         </div>
         <div class="field">
-          <label class="field-label">วันที่ต้องการ <span class="req">*</span></label>
+          <label class="field-label">วันที่ต้องการ <span style="font-weight:400;color:#9CA3AF;">(ไม่บังคับ)</span></label>
           <input type="date" id="edit_date" style="padding:9px 12px;border:1.5px solid #E5E7EB;border-radius:8px;font-size:13px;width:100%;outline:none;font-family:inherit;background:#F9FAFB;"/>
         </div>
         <div class="field">
@@ -15659,16 +15659,17 @@ function submitEditOrder() {
   const _dpRaw    = g('edit_drive_price');
   const drivePrice = (_dpRaw !== '' && !isNaN(parseFloat(_dpRaw))) ? parseFloat(_dpRaw) : null;
 
-  // [FIX#B6b] เดิมบอกแค่ "กรอกไม่ครบ" ไม่บอกว่าช่องไหน — ออเดอร์ที่เพิ่งสร้างยังไม่มีวันส่ง
-  // (ฟอร์มสร้าง Order ไม่ได้ถาม) ผู้ใช้เลยติดอยู่ตรงนี้โดยไม่รู้ว่าต้องกรอกอะไร
+  // [FIX#B6b] เดิมบอกแค่ "กรอกไม่ครบ" ไม่บอกว่าช่องไหน → ตอนนี้บอกชื่อช่องที่ขาด
+  // หมายเหตุ: "วันที่ต้องการ" ไม่บังคับแล้ว — ฟอร์มสร้างออเดอร์ไม่เคยถามวันนี้
+  // (บันทึกเป็นค่าว่างทุกใบ) ออเดอร์ทุกใบเลยติดตรงนี้ตั้งแต่เปิดแก้ไขครั้งแรก
+  // ทั้งที่ป้ายเตือนกำหนดส่งกับปฏิทินรองรับกรณีไม่มีวันที่อยู่แล้ว
   const _missing = [];
-  if (!customer) _missing.push('ชื่อลูกค้า');
+  if (!customer) _missing.push('หน่วยงาน');
   if (!sale)     _missing.push('Sale ผู้รับ Order');
   if (!site)     _missing.push('ที่อยู่ไซต์งาน');
-  if (!dateRaw)  _missing.push('วันที่ต้องการรับสินค้า');
   if (_missing.length) {
-    const _focusId = { 'ชื่อลูกค้า':'edit_customer', 'Sale ผู้รับ Order':'edit_sale',
-                       'ที่อยู่ไซต์งาน':'edit_site', 'วันที่ต้องการรับสินค้า':'edit_date' }[_missing[0]];
+    const _focusId = { 'หน่วยงาน':'edit_customer', 'Sale ผู้รับ Order':'edit_sale',
+                       'ที่อยู่ไซต์งาน':'edit_site' }[_missing[0]];
     alert('ยังกรอกไม่ครบ — ขาด:\n\n• ' + _missing.join('\n• '));
     const _el = document.getElementById(_focusId);
     if (_el) { _el.focus(); try { _el.scrollIntoView({behavior:'smooth', block:'center'}); } catch(e){} }
