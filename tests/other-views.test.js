@@ -1,0 +1,62 @@
+// เทสป้าย ✍️ ในหน้าที่ไม่มีคอลัมน์ "คีย์มือ"
+// สองหน้านี้โชว์แค่ยอดรวม ถ้าไม่ติดป้ายจะมองไม่ออกว่ามีของคีย์มือปนอยู่
+//   deliveredBar → แถบความคืบหน้าในหน้าสรุปภาพรวม
+//   tagCell      → ป้าย "สั่ง / ส่งแล้ว / ขาด" บนการ์ดสต็อกกับขนส่ง
+ObjC.import('Foundation');
+var ROOT = ObjC.deepUnwrap($.NSProcessInfo.processInfo.environment).SUD_ROOT;
+(function () {
+  var e = $();
+  eval(ObjC.unwrap($.NSString.stringWithContentsOfFileEncodingError(
+    ROOT + '/tests/_lib.js', $.NSUTF8StringEncoding, e)));
+})();
+
+// ── หน้าสรุปภาพรวม ───────────────────────────────────────────
+eval(build('delivered-bar.js'));
+
+section('deliveredBar — แถบความคืบหน้าในหน้าสรุปภาพรวม');
+
+var a = deliveredBar(5, 12, 'ต้น', 0);
+ok('ไม่มีคีย์มือ → ไม่มีป้าย', a.indexOf('✍️') < 0, a);
+ok('ไม่มีคีย์มือ → ยังโชว์ 5 / 12 ต้น', a.indexOf('>5<') >= 0 && a.indexOf('/ 12 ต้น') >= 0);
+
+var b = deliveredBar(12, 12, 'ต้น', 7);
+ok('มีคีย์มือ → ขึ้นป้าย ✍️7', b.indexOf('✍️7') >= 0, b);
+ok('มีคีย์มือ → tooltip บอกส่งจริง 5', b.indexOf('ส่งจริง 5') >= 0, b);
+ok('มีคีย์มือ → ยอดรวมยังเป็น 12', b.indexOf('>12<') >= 0);
+
+var c = deliveredBar(5, 12, 'ต้น', -7);
+ok('ค่าติดลบ → ป้าย ✍️-7', c.indexOf('✍️-7') >= 0, c);
+ok('ค่าติดลบ → tooltip บอกส่งจริง 12', c.indexOf('ส่งจริง 12') >= 0, c);
+
+ok('ไม่ส่งพารามิเตอร์ที่ 4 → ไม่พัง ไม่มีป้าย', deliveredBar(5, 12, 'ต้น').indexOf('✍️') < 0);
+ok('ส่ง undefined → ไม่มีป้าย', deliveredBar(5, 12, 'ต้น', undefined).indexOf('✍️') < 0);
+
+// ── การ์ดสต็อก / ขนส่ง ───────────────────────────────────────
+var isOn = true;
+var srcTag = function () { return '<span class="src">(ผลิตให้)</span>'; };
+var DELTAS = {};
+var _fdDeltaOf = function (ord, ix) { return DELTAS[ord + '|' + ix] || 0; };
+eval(build('tag-cell.js').replace('const tagCell =', 'globalThis.tagCell ='));
+
+section('tagCell — ป้ายบนการ์ดสต็อก/ขนส่ง');
+
+DELTAS = {};
+var d = tagCell({ orderNum: '69/266', ordIdx: 0, ordQty: 12, ordDel: 5 });
+ok('ไม่มีคีย์มือ → ไม่มีป้าย', d.indexOf('✍️') < 0, d);
+ok('ไม่มีคีย์มือ → โชว์ สั่ง 12 · ส่งแล้ว 5 · ขาด 7',
+  /สั่ง 12/.test(d) && /ส่งแล้ว 5/.test(d) && /ขาด 7/.test(d));
+
+DELTAS = { '69/266|0': 7 };
+var e2 = tagCell({ orderNum: '69/266', ordIdx: 0, ordQty: 12, ordDel: 12 });
+ok('มีคีย์มือ → ขึ้นป้าย ✍️7', e2.indexOf('✍️7') >= 0, e2);
+ok('มีคีย์มือ → tooltip บอกส่งจริง 5', e2.indexOf('ส่งจริง 5') >= 0);
+ok('มีคีย์มือ → ยอดรวมยังเป็น 12', /ส่งแล้ว 12/.test(e2));
+
+ok('คนละใบ ไม่ติดป้ายมั่ว',
+  tagCell({ orderNum: 'ใบอื่น', ordIdx: 0, ordQty: 12, ordDel: 12 }).indexOf('✍️') < 0);
+ok('คนละรายการในใบเดียวกัน ไม่ติดป้ายมั่ว',
+  tagCell({ orderNum: '69/266', ordIdx: 1, ordQty: 24, ordDel: 0 }).indexOf('✍️') < 0);
+ok('แถวที่ไม่มียอดสั่ง ไม่พัง',
+  typeof tagCell({ orderNum: '69/266', ordQty: 0, ordDel: 0 }) === 'string');
+
+report('หน้าอื่น');

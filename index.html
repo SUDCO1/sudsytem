@@ -11865,7 +11865,7 @@ function renderHistorySummary() {
     // ⚡ ถ้าในเลขนี้มีส่วนที่ดันด้วยทางลัด ให้ติดป้ายไว้ ไม่งั้นมองไม่ออกว่าเลขมีของปลอมปน
     const _d = +fdDelta || 0;
     const fdTag = _d
-      ? `<span title="⚡ ในเลขนี้มี ${_d>0?'+':''}${_d} ที่ขยับด้วยทางลัด ยังไม่ได้ตัดสต็อก (ของจริง ${del-_d})" style="font-size:10px;background:#FEF3C7;color:#92400E;border:1px solid #FCD34D;border-radius:4px;padding:1px 5px;font-weight:700;white-space:nowrap;">⚡${_d>0?'+':''}${_d}</span>`
+      ? `<span title="✍️ ในเลขนี้มี ${_d} ที่คีย์มือ ไม่ผ่านขนส่ง ยังไม่ตัดสต็อก (ส่งจริง ${del-_d})" style="font-size:10px;background:#FEF3C7;color:#92400E;border:1px solid #FCD34D;border-radius:4px;padding:1px 5px;font-weight:700;white-space:nowrap;">✍️${_d}</span>`
       : '';
     return `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
       <span style="font-weight:700;color:${pct>=100?'#16A34A':'#1E293B'}">${del}</span>
@@ -12505,7 +12505,7 @@ function _renderCpPanel(el, list, panel, pileName, emptyMsg) {
     // ⚡ เตือนถ้าเลข "ส่งแล้ว" มีส่วนที่ดันด้วยทางลัดปนอยู่
     const _fdd = (typeof _fdDeltaOf === 'function') ? _fdDeltaOf(m.orderNum, m.ordIdx) : 0;
     const _fdTag = _fdd
-      ? ' <span title="⚡ ในเลขนี้มี ' + (_fdd>0?'+':'') + _fdd + ' ที่ขยับด้วยทางลัด ยังไม่ได้ตัดสต็อก (ของจริง ' + (del-_fdd) + ')" style="background:#FEF3C7;color:#92400E;border:1px solid #FCD34D;border-radius:4px;padding:0 4px;font-weight:800;">⚡' + (_fdd>0?'+':'') + _fdd + '</span>'
+      ? ' <span title="✍️ ในเลขนี้มี ' + _fdd + ' ที่คีย์มือ ไม่ผ่านขนส่ง ยังไม่ตัดสต็อก (ส่งจริง ' + (del-_fdd) + ')" style="background:#FEF3C7;color:#92400E;border:1px solid #FCD34D;border-radius:4px;padding:0 4px;font-weight:800;">✍️' + _fdd + '</span>'
       : '';
     return '<div class="sdc-tagcell sdc-oi">' + src
       + '<span class="q">สั่ง ' + m.ordQty + '</span>'
@@ -17250,18 +17250,12 @@ function printQuotation(){
   .paeb-tbl td.num{ width:66px; font-size:17px; font-weight:800; border-right:1px solid #9aa8bd; }
   .paeb-tbl td.num.ord{ color:#334155; }
   .paeb-tbl td.num.sent{ color:#0f766e; }
-  /* ⚡ ทางลัด: ช่อง "ส่ง" กดได้ */
-  .paeb-tbl td.num.sent{ cursor:pointer; white-space:nowrap; }
-  .paeb-tbl td.num.sent:hover{ background:#f0fdfa; }
-  .paeb-tbl td.num.sent .sv{ border-bottom:1.5px dashed #5eead4; padding-bottom:1px; }
-  .paeb-tbl td.num.sent.forced .sv{ color:#b45309; border-bottom-color:#fbbf24; }
-  .paeb-fbolt{ display:inline-block; margin-left:4px; padding:3px 6px; border-radius:999px;
-    background:#fef3c7; color:#b45309; font-size:12px; font-weight:800; line-height:1;
-    vertical-align:middle; cursor:pointer; }
-  .paeb-fbolt:hover{ background:#fde68a; }
-  .paeb-tbl td.num.sent .fdsub{ display:block; margin-top:3px; font-size:10.5px; font-weight:800;
-    color:#b45309; white-space:nowrap; letter-spacing:-.1px; }
-  .paeb-tbl td.num.sent .fdsub i{ font-style:normal; color:#0f766e; }
+  /* ✍️ ช่อง "คีย์มือ" กดได้ · ช่อง "ส่ง" อ่านอย่างเดียว */
+  .paeb-tbl td.manual{ width:84px; border-right:1px solid #9aa8bd; cursor:pointer; }
+  .paeb-tbl td.manual:hover{ background:#fffbeb; }
+  .paeb-mbox{ display:inline-block; min-width:46px; padding:7px 0; border-radius:10px;
+    font-size:20px; font-weight:800; background:#fef3c7; color:#b45309; }
+  .paeb-mbox.zero{ background:#f6f7f9; color:#c3ccda; }
   .paeb-tbl td.remain{ width:104px; border-right:1px solid #9aa8bd; }
   .paeb-pill{ display:inline-block; min-width:48px; padding:5px 12px; border-radius:999px; font-size:14px; font-weight:800; }
   .paeb-pill.left{ background:#fff4ec; color:#ea580c; }
@@ -17379,11 +17373,10 @@ function printQuotation(){
   function _fmTip(m){
     var d = "";
     try{ d = new Date(m.ts).toLocaleString("th-TH", { dateStyle:"short", timeStyle:"short" }); }catch(e){ d = ""; }
-    return "⚡ ขยับด้วยทางลัด " + m.from + " → " + m.to
-         + (m.delta != null ? " (สุทธิ " + (m.delta > 0 ? "+" : "") + m.delta + ")" : "")
+    return "✍️ คีย์มือ " + (+m.delta || 0) + " (ส่งผ่านขนส่ง " + m.from + " · รวม " + m.to + ")"
          + (m.by && m.by !== "-" ? " · " + m.by : "")
          + (d ? " · " + d : "")
-         + " · แตะเพื่อเคลียร์ธง";
+         + " · แตะเพื่อแก้";
   }
 
   function _delOf(o, it){
@@ -17473,7 +17466,10 @@ function printQuotation(){
       + '<th>แพ2<span class="ln">ลาน B</span></th>'
       + '<th>แพ3<span class="ln">ลาน C</span></th>'
       + '<th class="job-h">หน่วยงาน / เลขออเดอร์</th>'
-      + '<th>สั่ง</th><th>ส่ง</th><th>เหลือ</th>'
+      + '<th>สั่ง</th>'
+      + '<th>ส่ง<span class="ln">ผ่านขนส่ง</span></th>'
+      + '<th>คีย์มือ<span class="ln">ไม่ผ่านขนส่ง</span></th>'
+      + '<th>เหลือ</th>'
       + '</tr></thead><tbody>';
 
     var _fdFlags = [];   // ⚡ แถวที่ขยับด้วยทางลัด เก็บไว้ทำแถบสรุปบนหัวตาราง
@@ -17538,16 +17534,16 @@ function printQuotation(){
           html += '<td class="job" rowspan="' + span + '"><div class="nm">' + _esc(name) + '<span class="arw">›</span></div>'
                 + '<div class="cd">' + _esc(o.orderNum) + '</div></td>';
         }
-        var _fm = _forceMark(o, r.idx);
-        if (_fm) _fdFlags.push({ od:String(o.orderNum), ix:r.idx, pile:(pile||'-'), delta:(+_fm.delta || 0) });
+        // แยกสองเลข: ส่ง = ออกผ่านขนส่งจริง · คีย์มือ = ลงเองไม่ผ่านขนส่ง
+        var _fm  = _forceMark(o, r.idx);
+        var _man = _fm ? (+_fm.delta || 0) : 0;
+        var _snt = del - _man;
+        if (_man) _fdFlags.push({ od:String(o.orderNum), ix:r.idx, pile:(pile||'-'), man:_man });
         html += '<td class="num ord">' + ordQ + '</td>'
-              + '<td class="num sent' + (_fm ? ' forced' : '') + '"'
-              +   ' data-fod="' + _esc(o.orderNum) + '" data-fix="' + r.idx + '"'
-              +   ' title="แตะเพื่อขยับเลขส่งแบบทางลัด (ไม่หักสต็อก)">'
-              +   '<span class="sv">' + del + '</span>'
-              +   (_fm ? '<span class="paeb-fbolt" data-fclr="1" title="' + _esc(_fmTip(_fm)) + '">⚡</span>' : '')
-              +   (_fm ? '<small class="fdsub">จริง <i>' + (del - (+_fm.delta || 0)) + '</i> · ดัน '
-                       + ((+_fm.delta || 0) > 0 ? '+' : '') + (+_fm.delta || 0) + '</small>' : '')
+              + '<td class="num sent" title="ออกผ่านขนส่งจริง (ตัดสต็อกแล้ว)">' + _snt + '</td>'
+              + '<td class="manual" data-fod="' + _esc(o.orderNum) + '" data-fix="' + r.idx + '"'
+              +   ' title="' + (_man ? _esc(_fmTip(_fm)) : 'แตะเพื่อลงเลขเองโดยไม่ผ่านขนส่ง (ไม่หักสต็อก)') + '">'
+              +   '<div class="paeb-mbox' + (_man ? '' : ' zero') + '">' + _man + '</div>'
               + '</td>'
               + '<td class="remain">' + remHTML + '</td>'
               + '</tr>';
@@ -17561,17 +17557,17 @@ function printQuotation(){
       + '<span><i style="background:#eafaf2;"></i>แพ3 = ลาน C</span>'
       + '<span style="color:#ea580c;font-weight:800;">ส้ม = ยังเหลือ</span>'
       + '<span style="color:#059669;font-weight:800;">เขียว = ส่งครบ</span>'
-      + '<span style="color:#b45309;font-weight:800;">⚡ = ขยับเลขด้วยทางลัด</span>'
+      + '<span style="color:#b45309;font-weight:800;">คีย์มือ = ลงเลขเอง ไม่ผ่านขนส่ง</span>'
       + '</div></div>';
 
     // ⚡ แถบสรุป — โชว์เฉพาะตอนมีแถวที่ยังติดธงค้างอยู่
     var _barHtml = '';
     if (_fdFlags.length) {
-      _barHtml = '<div class="paeb-fdbar"><span class="t">⚡ มี ' + _fdFlags.length
-        + ' แถวที่ขยับด้วยทางลัด ยังไม่ได้เคลียร์</span>'
+      _barHtml = '<div class="paeb-fdbar"><span class="t">✍️ มี ' + _fdFlags.length
+        + ' แถวที่คีย์มือไว้ (ไม่ผ่านขนส่ง ยังไม่ตัดสต็อก)</span>'
         + _fdFlags.map(function(f){
             return '<button type="button" class="paeb-fdchip" data-fgo="' + _esc(f.od + '|' + f.ix) + '">'
-              + _esc(f.od) + ' · ' + _esc(f.pile) + ' ' + (f.delta > 0 ? '+' : '') + f.delta + '</button>';
+              + _esc(f.od) + ' · ' + _esc(f.pile) + ' · ' + f.man + '</button>';
           }).join('')
         + '</div>';
     }
@@ -17626,19 +17622,13 @@ function printQuotation(){
       });
     });
 
-    // ⚡ แตะช่อง "ส่ง" → ขยับเลขแบบทางลัด · แตะไอคอน ⚡ → เคลียร์ธง
-    // (stopPropagation กันไม่ให้เด้งไปหน้าแก้ Order ทั้งใบ)
-    container.querySelectorAll("td.num.sent").forEach(function(td){
+    // ✍️ แตะช่อง "คีย์มือ" → ลงเลขเอง (stopPropagation กันเด้งไปหน้าแก้ Order ทั้งใบ)
+    container.querySelectorAll("td.manual").forEach(function(td){
       td.addEventListener("click", function(e){
         e.stopPropagation();
         var od = td.getAttribute("data-fod");
         var ix = parseInt(td.getAttribute("data-fix"), 10) || 0;
-        if (!od) return;
-        if (e.target && e.target.closest && e.target.closest("[data-fclr]")) {
-          if (typeof clearForceDel === "function") clearForceDel(od, ix);
-          return;
-        }
-        if (typeof forceDelivered === "function") forceDelivered(od, ix);
+        if (od && typeof editManualQty === "function") editManualQty(od, ix);
       });
     });
   };
@@ -17672,14 +17662,19 @@ function printQuotation(){
 </script>
 
 <!-- ============================================================
-     ⚡ ทางลัดฉุกเฉิน — ขยับเลข "ส่ง" ตรง ๆ โดยไม่รันลูปสต็อก
+     ✍️ คีย์มือ — ลงเลขที่ส่งเองโดยไม่ผ่านขนส่ง
      ปกติเลข "ส่ง" ขยับได้ทางเดียว: คีย์ออเดอร์ → ผลิต → ลงลาน → ขนส่งรับออก
-     อันนี้เป็นทางลัดไว้ใช้ตอนฉุกเฉิน: เปลี่ยนแค่ตัวเลขของออเดอร์
-     ไม่หักสต็อก ไม่แตะกองในลาน → แถวที่ขยับจะติดธง ⚡ ค้างไว้จนกดเคลียร์
+     ช่อง "คีย์มือ" เป็นทางลัดไว้ใช้ตอนฉุกเฉิน: ลงเลขตรง ๆ
+     ไม่หักสต็อก ไม่แตะกองในลาน
 
-     กันชนกับงานปกติ: เลขที่ดันไว้จะไป "กินโควต้า" ของการส่งจริง
+     เก็บแยกกันสองเลข:
+       ส่ง      = ออกผ่านขนส่งจริง (ตัดสต็อกแล้ว) = delivered − manual
+       คีย์มือ  = ลงเอง ไม่ผ่านขนส่ง              = _forceDel[ix].delta
+     ยอดรวมที่ระบบใช้คิด "เหลือ" ยังเป็น o.delivered เหมือนเดิม จึงไม่ต้องย้ายข้อมูล
+
+     กันชนกับงานปกติ: ยอดคีย์มือไป "กินโควต้า" ของการส่งจริง
      (ขนส่งคิดเพดานจาก สั่ง − ส่ง) เลยดักไว้ก่อนตัดสต็อกทุกทาง
-     ถ้าแถวยังติดธงอยู่ → เตือน แล้วให้ล้างเลขที่ดันก่อนทำงานต่อ
+     ถ้าแถวยังมีคีย์มือค้าง → เตือน แล้วให้ล้างก่อนทำงานต่อ
      ใช้ป๊อปอัปในหน้าเว็บเอง (ไม่ใช้ prompt/confirm ของเบราว์เซอร์)
      ============================================================ -->
 <style>
@@ -17695,15 +17690,17 @@ function printQuotation(){
   .fd-ord{ font-size:17px; font-weight:800; color:#1e293b; }
   .fd-spec{ font-size:13.5px; color:#64748b; margin-top:3px; }
   .fd-stat{ margin-top:10px; font-size:13.5px; font-weight:700; color:#334155;
-    background:#f5f8ff; border-radius:10px; padding:9px 12px; line-height:1.6; }
+    background:#f5f8ff; border-radius:10px; padding:9px 12px; line-height:1.7; }
+  .fd-stat b{ color:#0f766e; }
+  .fd-stat em{ font-style:normal; color:#b45309; }
   .fd-warn{ margin-top:12px; font-size:12.5px; line-height:1.65; color:#92400e;
     background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:10px 12px; }
   .fd-lb{ display:block; margin:16px 0 6px; font-size:12.5px; font-weight:800; color:#64748b; }
   .fd-inp{ width:100%; box-sizing:border-box; padding:12px 14px; font-size:22px; font-weight:800;
-    color:#0f766e; text-align:center; border:2px solid #cbd5e1; border-radius:12px;
+    color:#b45309; text-align:center; border:2px solid #cbd5e1; border-radius:12px;
     font-family:inherit; outline:none; -moz-appearance:textfield; }
   .fd-inp::-webkit-outer-spin-button, .fd-inp::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
-  .fd-inp:focus{ border-color:#0d9488; box-shadow:0 0 0 3px rgba(13,148,136,.15); }
+  .fd-inp:focus{ border-color:#d97706; box-shadow:0 0 0 3px rgba(217,119,6,.15); }
   .fd-inp.bad{ border-color:#dc2626; color:#dc2626; box-shadow:0 0 0 3px rgba(220,38,38,.12); }
   .fd-msg{ margin-top:9px; font-size:12.5px; font-weight:700; line-height:1.6; min-height:1px; }
   .fd-msg.err{ color:#dc2626; }
@@ -17715,8 +17712,8 @@ function printQuotation(){
   .fd-no:hover{ background:#e2e8f0; }
   .fd-alt{ background:#fef3c7; color:#92400e; }
   .fd-alt:hover{ background:#fde68a; }
-  .fd-yes{ background:#0d9488; color:#fff; }
-  .fd-yes:hover{ background:#0f766e; }
+  .fd-yes{ background:#d97706; color:#fff; }
+  .fd-yes:hover{ background:#b45309; }
   .fd-yes.danger{ background:#DC2626; }
   .fd-yes.danger:hover{ background:#b91c1c; }
   @media (max-width:430px){ .fd-box{ max-width:100%; } .fd-hd{ font-size:14px; } }
@@ -17744,11 +17741,12 @@ function printQuotation(){
     }
     return { orders: orders, o: o };
   }
-  function _fdCur(o, it){
+  // ยอดรวมที่เก็บอยู่ (ส่งจริง + คีย์มือ) — ตรรกะเดียวกับที่หน้าอื่นในระบบใช้
+  function _fdTotal(o, it){
     if (o.items && o.items.length > 1) return (+it.delivered || 0);
     return (it.delivered !== undefined) ? (+it.delivered || 0) : (+o.delivered || 0);
   }
-  function _fdSetDelivered(o, ix, val){
+  function _fdSetTotal(o, ix, val){
     if (o.items && o.items.length > 1) {
       o.items[ix].delivered = val;
       o.delivered = o.items.reduce(function(sum, x){ return sum + (+(x && x.delivered) || 0); }, 0);
@@ -17771,23 +17769,7 @@ function printQuotation(){
     if (typeof renderPaeBoard === "function") { try{ renderPaeBoard(); }catch(e){} }
   }
 
-  // ── อ่านข้อมูลรายการ (ไว้โชว์ในป๊อปอัป) ──────────────────────
-  window._fdInfo = function(orderNum, itemIdx){
-    var f = _fdFind(orderNum), o = f.o;
-    if (!o) return null;
-    var items = (typeof getOrderItems === "function") ? getOrderItems(o) : (o.items || [o]);
-    var ix = Math.max(0, parseInt(itemIdx, 10) || 0);
-    var it = items[ix];
-    if (!it) return null;
-    return {
-      o: o, it: it, ix: ix,
-      tgt:  (typeof getItemProdTarget === "function") ? getItemProdTarget(it) : (+it.qty || 0),
-      unit: (typeof getItemProdUnit   === "function") ? getItemProdUnit(it)   : (it.unit || 'ต้น'),
-      cur:  _fdCur(o, it),
-      mark: (o._forceDel && typeof o._forceDel === "object") ? (o._forceDel[String(ix)] || null) : null
-    };
-  };
-  // ยอดสุทธิที่ทางลัดดันไว้ของรายการนี้ (0 = ไม่มี) — ให้หน้าอื่นเรียกไปติดธง ⚡ ได้
+  // ── ยอดคีย์มือของรายการนี้ (0 = ไม่มี) ────────────────────────
   window._fdDeltaOf = function(orderNum, itemIdx){
     try{
       var f = _fdFind(orderNum), o = f.o;
@@ -17797,6 +17779,26 @@ function printQuotation(){
     }catch(e){ return 0; }
   };
 
+  // ── อ่านข้อมูลรายการ: แยก ส่งจริง / คีย์มือ ให้เรียบร้อย ───────
+  window._fdInfo = function(orderNum, itemIdx){
+    var f = _fdFind(orderNum), o = f.o;
+    if (!o) return null;
+    var items = (typeof getOrderItems === "function") ? getOrderItems(o) : (o.items || [o]);
+    var ix = Math.max(0, parseInt(itemIdx, 10) || 0);
+    var it = items[ix];
+    if (!it) return null;
+    var total  = _fdTotal(o, it);
+    var manual = window._fdDeltaOf(orderNum, ix);
+    return {
+      o: o, it: it, ix: ix,
+      tgt:    (typeof getItemProdTarget === "function") ? getItemProdTarget(it) : (+it.qty || 0),
+      unit:   (typeof getItemProdUnit   === "function") ? getItemProdUnit(it)   : (it.unit || 'ต้น'),
+      total:  total,
+      manual: manual,
+      sent:   total - manual,          // ออกผ่านขนส่งจริง
+      mark:   (o._forceDel && typeof o._forceDel === "object") ? (o._forceDel[String(ix)] || null) : null
+    };
+  };
   // หาเลขรายการจากชนิดเสา (ฝั่งขนส่งส่งมาเป็น pileType)
   window._fdIdxOfPile = function(orderNum, pileType){
     var f = _fdFind(orderNum), o = f.o;
@@ -17805,8 +17807,10 @@ function printQuotation(){
     return i < 0 ? 0 : i;
   };
 
-  // ── แกนกลาง: เขียนค่าจริง (ไม่มี UI — เทสได้โดยไม่ต้องมี DOM) ──
-  window._fdApplyDelivered = function(orderNum, itemIdx, val, opts){
+  // ── แกนกลาง: ตั้งยอด "คีย์มือ" ตรง ๆ (ไม่มี UI — เทสได้ไม่ต้องมี DOM) ──
+  // manual = จำนวนที่ลงเอง (ไม่ใช่ยอดรวม) · 0 = ล้างทิ้ง
+  // ยอดรวมใหม่ = ส่งจริงเดิม + manual → เลขส่งจริงไม่เคยถูกแตะ
+  window._fdSetManual = function(orderNum, itemIdx, manual, opts){
     opts = opts || {};
     if (typeof canDo === "function" && !canDo('edit_order')) return { ok:false, reason:'perm' };
 
@@ -17818,108 +17822,60 @@ function printQuotation(){
     var it = items[ix];
     if (!it) return { ok:false, reason:'noitem' };
 
-    if (!/^\d+$/.test(String(val == null ? '' : val).trim())) return { ok:false, reason:'badnum' };
-    val = parseInt(val, 10);
+    if (!/^\d+$/.test(String(manual == null ? '' : manual).trim())) return { ok:false, reason:'badnum' };
+    manual = parseInt(manual, 10);
 
     var tgt  = (typeof getItemProdTarget === "function") ? getItemProdTarget(it) : (+it.qty || 0);
     var unit = (typeof getItemProdUnit   === "function") ? getItemProdUnit(it)   : (it.unit || 'ต้น');
-    var cur  = _fdCur(o, it);
+    var total = _fdTotal(o, it);
+    var prev  = window._fdDeltaOf(orderNum, ix);
+    var sent  = total - prev;                 // ส่งผ่านขนส่งจริง — ห้ามแตะ
+    var newTotal = sent + manual;
 
-    if (val === cur) return { ok:false, reason:'same', cur:cur };
-    if (val > tgt && !opts.allowOver) return { ok:false, reason:'over', val:val, tgt:tgt, unit:unit };
+    if (manual === prev) return { ok:false, reason:'same', manual:manual };
+    if (newTotal > tgt && !opts.allowOver) {
+      return { ok:false, reason:'over', manual:manual, sent:sent, total:newTotal, tgt:tgt, unit:unit };
+    }
 
-    _fdSetDelivered(o, ix, val);
+    _fdSetTotal(o, ix, newTotal);
     _fdSyncStatus(o);
 
-    // ธง ⚡ — สะสมยอดที่ดันไว้ (delta) เพื่อให้ "ล้างคืน" ได้ถูกต้อง
-    // แม้จะดันหลายรอบ หรือมีการส่งจริงคั่นกลาง
-    if (!o._forceDel || typeof o._forceDel !== 'object') o._forceDel = {};
-    var prev  = o._forceDel[String(ix)];
-    var delta = (prev ? (+prev.delta || 0) : 0) + (val - cur);
-    if (delta === 0) {
-      // ดันไปแล้วดันกลับ = เท่าทุน ไม่ต้องติดธงค้างไว้
-      delete o._forceDel[String(ix)];
-      if (!Object.keys(o._forceDel).length) o._forceDel = null;
+    if (manual === 0) {
+      if (o._forceDel) {
+        delete o._forceDel[String(ix)];
+        if (!Object.keys(o._forceDel).length) o._forceDel = null;
+      }
     } else {
+      if (!o._forceDel || typeof o._forceDel !== 'object') o._forceDel = {};
       o._forceDel[String(ix)] = {
         ts: Date.now(), by: _fdWho(),
-        from: prev ? prev.from : cur,   // ค่าก่อนใช้ทางลัดครั้งแรก
-        to: val,
-        delta: delta                    // ยอดสุทธิที่ทางลัดดันไว้
+        from: sent,         // ยอดถ้าไม่มีคีย์มือ
+        to: newTotal,       // ยอดรวมหลังคีย์มือ
+        delta: manual       // ยอดคีย์มือ
       };
     }
 
     if (typeof saveOrders === "function") saveOrders(orders);
 
     try {
-      logAudit('⚡ ทางลัด: ขยับเลขส่ง (ไม่หักสต็อก)', orderNum,
+      logAudit(opts.revert ? '✍️ ล้างคีย์มือ' : '✍️ คีย์มือ (ไม่ผ่านขนส่ง ไม่หักสต็อก)', orderNum,
         (o.customer || '') + ' · ' + (it.pileType || '-') + ' · '
-        + cur + ' → ' + val + ' ' + unit + ' (' + (val > cur ? '+' : '') + (val - cur) + ')'
-        + ' · ไม่แตะสต็อก/ลาน');
+        + 'คีย์มือ ' + prev + ' → ' + manual + ' ' + unit
+        + ' · ส่งจริง ' + sent + ' · รวม ' + newTotal + '/' + tgt);
     } catch(e){}
 
     _fdRerender();
-    return { ok:true, from:cur, to:val, delta:delta, unit:unit,
+    return { ok:true, from:prev, to:manual, sent:sent, total:newTotal, unit:unit,
              pileType:(it.pileType || '-'), orderNum:String(orderNum) };
   };
 
-  // ── แกนกลาง: เคลียร์ธง ⚡ เฉย ๆ (ไม่แตะตัวเลข) ────────────────
-  window._fdClearApply = function(orderNum, itemIdx){
-    if (typeof canDo === "function" && !canDo('edit_order')) return { ok:false, reason:'perm' };
-
-    var f = _fdFind(orderNum), orders = f.orders, o = f.o;
-    if (!o || !o._forceDel) return { ok:false, reason:'nomark' };
-    var ix = Math.max(0, parseInt(itemIdx, 10) || 0);
-    var m = o._forceDel[String(ix)];
-    if (!m) return { ok:false, reason:'nomark' };
-
-    delete o._forceDel[String(ix)];
-    if (!Object.keys(o._forceDel).length) o._forceDel = null;
-
-    if (typeof saveOrders === "function") saveOrders(orders);
-    try {
-      logAudit('⚡ เคลียร์ธงทางลัดขยับเลขส่ง', orderNum,
-        (o.customer || '') + ' · เดิมขยับ ' + m.from + ' → ' + m.to);
-    } catch(e){}
-
-    _fdRerender();
-    return { ok:true, from:m.from, to:m.to, delta:(+m.delta || 0) };
-  };
-
-  // ── แกนกลาง: ล้างเลขที่ดันคืน (ถอน delta ออกจากยอดส่ง) ────────
+  // ล้างคีย์มือทิ้ง (ยอดส่งจริงคงเดิม)
   window._fdRevertApply = function(orderNum, itemIdx){
-    if (typeof canDo === "function" && !canDo('edit_order')) return { ok:false, reason:'perm' };
-
-    var f = _fdFind(orderNum), orders = f.orders, o = f.o;
-    if (!o || !o._forceDel) return { ok:false, reason:'nomark' };
-    var ix = Math.max(0, parseInt(itemIdx, 10) || 0);
-    var m = o._forceDel[String(ix)];
-    if (!m) return { ok:false, reason:'nomark' };
-
-    var items = (typeof getOrderItems === "function") ? getOrderItems(o) : (o.items || [o]);
-    var it = items[ix];
-    if (!it) return { ok:false, reason:'noitem' };
-
-    var unit  = (typeof getItemProdUnit === "function") ? getItemProdUnit(it) : (it.unit || 'ต้น');
-    var cur   = _fdCur(o, it);
-    var delta = (+m.delta || 0);
-    var back  = Math.max(0, cur - delta);    // ถอนเฉพาะส่วนที่ทางลัดดันไว้
-
-    _fdSetDelivered(o, ix, back);
-    _fdSyncStatus(o);
-
-    delete o._forceDel[String(ix)];
-    if (!Object.keys(o._forceDel).length) o._forceDel = null;
-
-    if (typeof saveOrders === "function") saveOrders(orders);
-    try {
-      logAudit('⚡ ล้างเลขที่ดันด้วยทางลัด', orderNum,
-        (o.customer || '') + ' · ' + (it.pileType || '-') + ' · '
-        + cur + ' → ' + back + ' ' + unit + ' (ถอนคืน ' + delta + ')');
-    } catch(e){}
-
-    _fdRerender();
-    return { ok:true, from:cur, to:back, delta:delta, unit:unit, pileType:(it.pileType || '-') };
+    var d = window._fdDeltaOf(orderNum, itemIdx);
+    if (!d) return { ok:false, reason:'nomark' };
+    var r = window._fdSetManual(orderNum, itemIdx, 0, { allowOver:true, revert:true });
+    if (r.ok) r.cleared = d;
+    return r;
   };
 
   // ── ป๊อปอัปในหน้าเว็บ ────────────────────────────────────────
@@ -17949,12 +17905,9 @@ function printQuotation(){
 
     var yes = ov.querySelector('.fd-yes');
     ov.querySelector('.fd-no').addEventListener('click', function(){
-      _fdCloseModal();
-      if (cfg.onNo) cfg.onNo();
+      _fdCloseModal(); if (cfg.onNo) cfg.onNo();
     });
-    if (cfg.altLabel) {
-      ov.querySelector('.fd-alt').addEventListener('click', function(){ cfg.onAlt(ov, yes); });
-    }
+    if (cfg.altLabel) ov.querySelector('.fd-alt').addEventListener('click', function(){ cfg.onAlt(ov, yes); });
     ov.addEventListener('mousedown', function(e){ if (e.target === ov) { _fdCloseModal(); if (cfg.onNo) cfg.onNo(); } });
     document.addEventListener('keydown', _fdKey, true);
     yes.addEventListener('click', function(){ cfg.onYes(ov, yes); });
@@ -17963,8 +17916,8 @@ function printQuotation(){
     return ov;
   }
 
-  // ⚡ แตะช่อง "ส่ง" → ป๊อปอัปขยับเลข
-  window.forceDelivered = function(orderNum, itemIdx){
+  // ✍️ แตะช่อง "คีย์มือ" → ป๊อปอัปลงเลข
+  window.editManualQty = function(orderNum, itemIdx){
     if (typeof canDo === "function" && !canDo('edit_order')) { _fdToast('⛔ คุณไม่มีสิทธิ์แก้ไข'); return; }
 
     var inf = window._fdInfo(orderNum, itemIdx);
@@ -17977,20 +17930,19 @@ function printQuotation(){
         '<div class="fd-ord">' + _fdEsc(inf.o.customer || inf.o.site || '-') + '</div>'
       + '<div class="fd-spec">' + _fdEsc(String(orderNum)) + ' · ' + _fdEsc(specLine) + '</div>'
       + '<div class="fd-stat">สั่ง ' + inf.tgt + ' ' + _fdEsc(inf.unit)
-      +   ' · ส่งแล้ว ' + inf.cur + ' ' + _fdEsc(inf.unit)
-      +   (inf.mark ? '<br><span style="color:#b45309;">⚡ ในนี้มี ' + (+inf.mark.delta || 0) + ' ที่ดันด้วยทางลัดไว้แล้ว</span>' : '')
-      + '</div>'
-      + '<div class="fd-warn">⚠️ <b>โหมดนี้ไม่หักสต็อก และไม่แตะกองในลาน</b><br>'
-      +   'เลขออเดอร์จะขยับฝ่ายเดียว ใช้เฉพาะตอนฉุกเฉิน<br>'
-      +   'ใส่เป็น<b>ยอดรวมที่ส่งแล้ว</b> ไม่ใช่จำนวนที่เพิ่ม</div>'
-      + '<label class="fd-lb">ส่งแล้ว (' + _fdEsc(inf.unit) + ')</label>'
-      + '<input type="number" class="fd-inp" id="fdInput" min="0" step="1" value="' + inf.cur + '">'
+      +   '<br>ส่งผ่านขนส่งแล้ว <b>' + inf.sent + '</b> ' + _fdEsc(inf.unit)
+      +   '<br>คีย์มือตอนนี้ <em>' + inf.manual + '</em> ' + _fdEsc(inf.unit) + '</div>'
+      + '<div class="fd-warn">✍️ <b>คีย์มือ = ลงเลขเองโดยไม่ผ่านขนส่ง</b><br>'
+      +   'ไม่หักสต็อก ไม่แตะกองในลาน ใช้เฉพาะตอนฉุกเฉิน<br>'
+      +   'เลข "ส่ง" ไม่ถูกแตะ · ใส่ 0 = ล้างคีย์มือทิ้ง</div>'
+      + '<label class="fd-lb">คีย์มือ (' + _fdEsc(inf.unit) + ')</label>'
+      + '<input type="number" class="fd-inp" id="fdInput" min="0" step="1" value="' + inf.manual + '">'
       + '<div class="fd-msg" id="fdMsg"></div>';
 
     var allowOver = false;
 
     _fdOpenModal({
-      head: '⚡ ทางลัด — ขยับเลข "ส่ง"',
+      head: '✍️ คีย์มือ — ลงเลขไม่ผ่านขนส่ง',
       body: body,
       yesLabel: 'บันทึก',
       onOpen: function(ov){
@@ -18010,11 +17962,13 @@ function printQuotation(){
       onYes: function(ov, yes){
         var inp = ov.querySelector('#fdInput');
         var msg = ov.querySelector('#fdMsg');
-        var r = window._fdApplyDelivered(orderNum, itemIdx, String(inp.value == null ? '' : inp.value).trim(),
-                                         { allowOver: allowOver });
+        var r = window._fdSetManual(orderNum, itemIdx, String(inp.value == null ? '' : inp.value).trim(),
+                                    { allowOver: allowOver });
         if (r.ok) {
           _fdCloseModal();
-          _fdToast('⚡ ' + r.orderNum + ' · ' + r.pileType + ': ส่ง ' + r.from + ' → ' + r.to + ' ' + r.unit + ' (ไม่หักสต็อก)');
+          _fdToast(r.to === 0
+            ? ('ล้างคีย์มือแล้ว · ' + r.orderNum + ' · ' + r.pileType)
+            : ('✍️ ' + r.orderNum + ' · ' + r.pileType + ': คีย์มือ ' + r.to + ' ' + r.unit + ' (ส่งจริง ' + r.sent + ')'));
           return;
         }
         if (r.reason === 'badnum') {
@@ -18028,58 +17982,20 @@ function printQuotation(){
         if (r.reason === 'over') {
           allowOver = true;
           msg.className = 'fd-msg warn';
-          msg.innerHTML = '⚠️ ' + r.val + ' ' + _fdEsc(r.unit) + ' มากกว่าที่สั่งไว้ (' + r.tgt + ' ' + _fdEsc(r.unit) + ')<br>กดอีกครั้งถ้าจะบันทึกส่งเกิน';
-          yes.textContent = 'ยืนยันส่งเกิน';
+          msg.innerHTML = '⚠️ ส่งจริง ' + r.sent + ' + คีย์มือ ' + r.manual + ' = ' + r.total + ' '
+            + _fdEsc(r.unit) + ' เกินที่สั่งไว้ (' + r.tgt + ')<br>กดอีกครั้งถ้าจะบันทึกเกิน';
+          yes.textContent = 'ยืนยันเกินจำนวน';
           yes.classList.add('danger');
           return;
         }
         if (r.reason === 'perm') { _fdCloseModal(); _fdToast('⛔ คุณไม่มีสิทธิ์แก้ไข'); return; }
         _fdCloseModal();
-        _fdToast('ขยับเลขไม่สำเร็จ');
+        _fdToast('บันทึกไม่สำเร็จ');
       }
     });
   };
 
-  // ⚡ แตะไอคอนธง → ถามก่อนเคลียร์ (มีทางเลือกล้างเลขคืนด้วย)
-  window.clearForceDel = function(orderNum, itemIdx){
-    if (typeof canDo === "function" && !canDo('edit_order')) { _fdToast('⛔ คุณไม่มีสิทธิ์แก้ไข'); return; }
-
-    var inf = window._fdInfo(orderNum, itemIdx);
-    if (!inf || !inf.mark) return;
-    var d = (+inf.mark.delta || 0);
-    var back = Math.max(0, inf.cur - d);
-
-    var body =
-        '<div class="fd-ord">' + _fdEsc(inf.o.customer || inf.o.site || '-') + '</div>'
-      + '<div class="fd-spec">' + _fdEsc(String(orderNum)) + ' · ' + _fdEsc(inf.it.pileType || '-') + '</div>'
-      + '<div class="fd-stat">ส่งแล้วตอนนี้ ' + inf.cur + ' ' + _fdEsc(inf.unit)
-      +   '<br><span style="color:#b45309;">⚡ ในนี้มี ' + d + ' ที่ดันด้วยทางลัด (ไม่ได้ตัดสต็อก)</span>'
-      +   (inf.mark.by && inf.mark.by !== '-' ? '<br><span style="font-weight:600;color:#64748b;">โดย ' + _fdEsc(inf.mark.by) + '</span>' : '')
-      + '</div>'
-      + '<div class="fd-warn"><b>ล้างเลขคืน</b> → ยอดส่งกลับเป็น ' + back + ' ' + _fdEsc(inf.unit)
-      +   ' แล้วค่อยส่งของจริงตามระบบ<br>'
-      +   '<b>เอาธงออกเฉย ๆ</b> → เลขคงเดิม ' + inf.cur + ' แค่ไม่เตือนแล้ว</div>';
-
-    _fdOpenModal({
-      head: 'จัดการธง ⚡',
-      body: body,
-      noLabel: 'ปิด',
-      altLabel: 'เอาธงออกเฉย ๆ',
-      yesLabel: 'ล้างเลขคืน',
-      onAlt: function(){
-        var r = window._fdClearApply(orderNum, itemIdx);
-        _fdCloseModal();
-        if (r.ok) _fdToast('เอาธง ⚡ ออกแล้ว · เลขคงเดิม');
-      },
-      onYes: function(){
-        var r = window._fdRevertApply(orderNum, itemIdx);
-        _fdCloseModal();
-        if (r.ok) _fdToast('ล้างคืนแล้ว · ' + r.pileType + ': ' + r.from + ' → ' + r.to + ' ' + r.unit);
-      }
-    });
-  };
-
-  // ── ด่านกัน: ก่อนงานที่ "ตัดสต็อกจริง" จะทำงานบนแถวที่ยังติดธง ──
+  // ── ด่านกัน: ก่อนงานที่ "ตัดสต็อกจริง" จะทำงานบนแถวที่ยังมีคีย์มือค้าง ──
   // ครอบฟังก์ชันเดิมไว้ ไม่แก้ไส้ใน → ของเดิมทำงานเหมือนเดิมทุกอย่าง
   function _fdGuard(fnName, idxFrom){
     var orig = window[fnName];
@@ -18092,33 +18008,33 @@ function printQuotation(){
       try { ix = idxFrom(args); } catch(e){ ix = 0; }
 
       var inf = (typeof window._fdInfo === "function") ? window._fdInfo(orderNum, ix) : null;
-      var d   = (inf && inf.mark) ? (+inf.mark.delta || 0) : 0;
-      if (!inf || !inf.mark || d <= 0) return orig.apply(this, args);
+      var d   = inf ? (+inf.manual || 0) : 0;
+      if (!inf || d <= 0) return orig.apply(this, args);
 
       var go = function(){ orig.apply(window, args); };
-      var left = Math.max(0, inf.tgt - inf.cur);
+      var left = Math.max(0, inf.tgt - inf.total);
 
       _fdOpenModal({
-        head: '⚠️ แถวนี้ถูกขยับด้วยทางลัด',
+        head: '⚠️ แถวนี้มีคีย์มือค้างอยู่',
         warnHead: true,
         body:
             '<div class="fd-ord">' + _fdEsc(inf.o.customer || inf.o.site || '-') + '</div>'
           + '<div class="fd-spec">' + _fdEsc(String(orderNum)) + ' · ' + _fdEsc(inf.it.pileType || '-') + '</div>'
           + '<div class="fd-stat">สั่ง ' + inf.tgt + ' ' + _fdEsc(inf.unit)
-          +   ' · ส่งแล้ว ' + inf.cur + ' ' + _fdEsc(inf.unit)
-          +   '<br><span style="color:#b45309;">⚡ ในนี้มี ' + d + ' ที่ดันด้วยทางลัด ยังไม่ได้ตัดสต็อก</span></div>'
+          +   '<br>ส่งผ่านขนส่งแล้ว <b>' + inf.sent + '</b> ' + _fdEsc(inf.unit)
+          +   '<br>คีย์มือค้างอยู่ <em>' + d + '</em> ' + _fdEsc(inf.unit) + ' (ยังไม่ได้ตัดสต็อก)</div>'
           + '<div class="fd-warn">ถ้าทำต่อเลย ระบบจะให้ส่งได้แค่ <b>' + left + ' ' + _fdEsc(inf.unit) + '</b> '
-          +   'เพราะเลขที่ดันไว้กินโควต้าไปแล้ว<br>'
+          +   'เพราะคีย์มือกินโควต้าไปแล้ว<br>'
           +   'ของจริงที่เหลือในลานอาจมากกว่านั้น และจะค้างอยู่ทั้งที่ระบบบอกว่าส่งครบ<br><br>'
-          +   '<b>ล้างเลขคืนก่อน</b> → ยอดส่งกลับเป็น ' + Math.max(0, inf.cur - d) + ' แล้วส่งของจริงได้เต็มจำนวน</div>',
+          +   '<b>ล้างคีย์มือก่อน</b> → เหลือส่งได้ ' + Math.max(0, inf.tgt - inf.sent) + ' แล้วส่งของจริงได้เต็มจำนวน</div>',
         noLabel: 'ยกเลิก',
         altLabel: 'ทำต่อเลย',
-        yesLabel: 'ล้างคืนแล้วทำต่อ',
+        yesLabel: 'ล้างคีย์มือแล้วทำต่อ',
         onAlt: function(){ _fdCloseModal(); go(); },
         onYes: function(){
           var r = window._fdRevertApply(orderNum, ix);
           _fdCloseModal();
-          if (r.ok) _fdToast('ล้างคืน ' + r.delta + ' ' + r.unit + ' แล้ว · ทำงานต่อได้');
+          if (r.ok) _fdToast('ล้างคีย์มือ ' + r.cleared + ' ' + r.unit + ' แล้ว · ทำงานต่อได้');
           go();
         }
       });
@@ -18127,7 +18043,6 @@ function printQuotation(){
     window[fnName] = wrapped;
   }
 
-  // ติดด่านหลังหน้าโหลดเสร็จ (ให้ฟังก์ชันเดิมถูกประกาศครบก่อน)
   function _fdInstallGuards(){
     _fdGuard('shipCpToOrder',     function(a){ return window._fdIdxOfPile(a[0], a[1]); });  // (orderNum, pileType, ...)
     _fdGuard('editItemDelivered', function(a){ return a[1]; });                              // (orderNum, itemIdx)
