@@ -291,14 +291,14 @@
   <div class="lgd-head">
     <span class="ttl">สี = ความยาวเสาเข็ม</span>
     <button id="editToggle" title="ตั้งค่าสีและความยาว">&#9998;</button>
-    <button id="collapse" title="หุบตาราง (คลิกแผนที่จะไม่ปักหมุด)">&#9662;</button>
+    <button id="collapse" title="หุบตาราง">&#9662;</button>
   </div>
   <div id="levels"></div>
   <button id="addLevel">+ เพิ่มสี</button>
   <div class="hint" id="hint"></div>
 </div>
 
-<button id="legendOpen" title="กางตารางสีเพื่อกลับมาปักหมุด">
+<button id="legendOpen" title="กางตารางสีเพื่อเลือกสี">
   &#9656; <span class="sw"></span> <span>คลิกแผนที่ไม่ปักหมุด</span>
 </button>
 
@@ -1123,7 +1123,10 @@ const TAP       = IS_TOUCH ? 'แตะ' : 'คลิก';
 let   pinArmed  = !IS_TOUCH;
 const pinArmBtn = document.getElementById('pinArm');
 
-const canPin = () => loaded && canEdit && legendOpen && !editing && pinArmed;
+// จอสัมผัส: สวิตช์มุมขวาล่างเป็นคนตัดสินว่าปักได้มั้ย หุบตารางสีไว้ก็ยังปักได้
+// เลือกสีทีเดียวแล้วหุบเก็บ ไม่ต้องเปิดตารางค้างไว้บังแผนที่ตลอดเวลา
+// เมาส์: ไม่มีสวิตช์ให้กด หุบตาราง = ปิดการปัก เหมือนเดิม
+const canPin = () => loaded && canEdit && !editing && pinArmed && (IS_TOUCH || legendOpen);
 
 map.on('click', e => {
   if (!canPin()) return;
@@ -1250,10 +1253,15 @@ function applyEditMode() {
     if (el) el.style.display = canEdit ? '' : 'none';
   });
   // ปุ่มตอนหุบเคยเขียนว่า "คลิกแผนที่ไม่ปักหมุด" ซึ่งไม่เกี่ยวอะไรกับคนที่ปักไม่ได้อยู่แล้ว
+  // จอสัมผัสก็ไม่จริงแล้ว เพราะหุบตารางไว้ยังปักได้ผ่านสวิตช์มุมขวาล่าง
   const lbl = openBtn.querySelector('span:last-child');
-  if (lbl) lbl.textContent = canEdit ? TAP + 'แผนที่ไม่ปักหมุด' : 'ดูตารางสี';
+  if (lbl) lbl.textContent = !canEdit ? 'ดูตารางสี'
+                           : IS_TOUCH  ? 'เลือกสี'
+                                       : TAP + 'แผนที่ไม่ปักหมุด';
   const col = document.getElementById('collapse');
-  if (col) col.title = canEdit ? 'หุบตาราง (คลิกแผนที่จะไม่ปักหมุด)' : 'หุบตาราง';
+  if (col) col.title = !canEdit ? 'หุบตาราง'
+                     : IS_TOUCH  ? 'หุบตาราง (ยังปักหมุดได้จากปุ่มมุมขวาล่าง)'
+                                 : 'หุบตาราง (คลิกแผนที่จะไม่ปักหมุด)';
   setSync(syncMode);              // ป้ายมุมขวาเปลี่ยนคำตามสิทธิ์ ต้องเขียนใหม่ด้วย
   renderLevels();
   updatePinMode();
@@ -1349,7 +1357,8 @@ function updatePinMode() {
   map.getContainer().classList.toggle('pinning', canPin());
   if (!pinArmBtn) return;
   // โชว์สวิตช์เฉพาะตอนที่กดแล้วได้ปักจริง ไม่งั้นเป็นปุ่มหลอกให้กดเปล่า
-  const usable = IS_TOUCH && canEdit && legendOpen && !editing;
+  // ไม่เช็ก legendOpen แล้ว — หุบตารางสีไว้ก็ยังต้องปักได้
+  const usable = IS_TOUCH && canEdit && !editing;
   pinArmBtn.classList.toggle('show', usable);
   pinArmBtn.classList.toggle('on', pinArmed);
   const tx = pinArmBtn.querySelector('.tx');
@@ -1381,7 +1390,8 @@ if (navigator.serviceWorker && !navigator.serviceWorker.controller) {
 
 document.getElementById('collapse').onclick = () => {
   setLegendOpen(false);
-  toast('หุบแล้ว — ' + TAP + 'แผนที่จะไม่ปักหมุด');
+  toast(IS_TOUCH ? 'หุบแล้ว — ปักหมุดต่อได้จากปุ่มมุมขวาล่าง'
+                 : 'หุบแล้ว — ' + TAP + 'แผนที่จะไม่ปักหมุด');
 };
 openBtn.onclick = () => setLegendOpen(true);
 
