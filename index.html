@@ -3572,7 +3572,7 @@ input:disabled+.perm-slider:before{transform:translateX(20px);}
               <input type="text" id="fprod_length" placeholder="เช่น 6m, 9m"/>
             </div>
             <div class="field">
-              <label class="field-label">จำนวนที่เทลงราง <span id="fprodUnitPile"><select id="fprod_unit" class="unit-pick-local" title="หน่วยของรายการนี้"><option value="ต้น">ต้น</option><option value="ท่อน">ท่อน</option></select></span><span id="fprodUnitGirder" style="display:none;font-weight:700;color:#7C3AED;">ตัว</span> <span class="req">*</span></label>
+              <label class="field-label">จำนวนที่เทลงราง <span id="fprodUnitPile"><select id="fprod_unit" class="unit-pick-local" title="หน่วยของรายการนี้"><option value="ท่อน">ท่อน</option><option value="ต้น">ต้น</option></select></span><span id="fprodUnitGirder" style="display:none;font-weight:700;color:#7C3AED;">ตัว</span> <span class="req">*</span></label>
               <input type="number" id="fprod_qty" min="1" placeholder="เช่น 50"/>
             </div>
             <!-- ── สเปคเสาเข็ม ── -->
@@ -5172,7 +5172,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div id="dbChartTrend" role="img" aria-label="กราฟจำนวนออเดอร์"></div>
       </div>
       <div class="db-card">
-        <div class="db-card-title">สถานะ Orders</div>
+        <div class="db-card-title">สถานะออเดอร์</div>
         <div id="dbStatusLegend" class="db-legend"></div>
         <div id="dbChartStatus" role="img" aria-label="สัดส่วนสถานะออเดอร์"></div>
       </div>
@@ -6502,7 +6502,7 @@ window.YARD = (function(){
             <datalist id="sdSpecList"></datalist>
           </div>
           <div class="field">
-            <label class="field-label">จำนวน <select id="sd_logunit" class="unit-pick-local" title="หน่วยของรายการนี้"><option value="ต้น">ต้น</option><option value="ท่อน">ท่อน</option></select> <span class="req">*</span></label>
+            <label class="field-label">จำนวน <select id="sd_logunit" class="unit-pick-local" title="หน่วยของรายการนี้"><option value="ท่อน">ท่อน</option><option value="ต้น">ต้น</option></select> <span class="req">*</span></label>
             <input type="number" id="sd_logqty" min="1" placeholder="0" oninput="sdPreview()"/>
           </div>
           <div class="field">
@@ -6550,7 +6550,7 @@ window.YARD = (function(){
       <div class="field"><label class="field-label">เลขรับงาน <span class="req">*</span></label><input type="text" id="cp_order" placeholder="เช่น I18-183"/></div>
       <div class="field"><label class="field-label">ชนิดเสา <span class="req">*</span></label><select id="cp_pileType" class="filter-sel" style="width:100%;"><option value="">— เลือก —</option></select></div>
       <div class="field"><label class="field-label">รายละเอียด/สเปค</label><input type="text" id="cp_spec" placeholder="เช่น 8.00ม/ไม่เชื่อม"/></div>
-      <div class="field"><label class="field-label">จำนวน <select id="cp_unit" class="unit-pick-local" title="หน่วยของรายการนี้"><option value="ต้น">ต้น</option><option value="ท่อน">ท่อน</option></select> <span class="req">*</span></label><input type="number" id="cp_qty" min="1" placeholder="0"/></div>
+      <div class="field"><label class="field-label">จำนวน <select id="cp_unit" class="unit-pick-local" title="หน่วยของรายการนี้"><option value="ท่อน">ท่อน</option><option value="ต้น">ต้น</option></select> <span class="req">*</span></label><input type="number" id="cp_qty" min="1" placeholder="0"/></div>
       <div class="field"><label class="field-label">หมายเหตุ</label><input type="text" id="cp_note" placeholder="ไม่บังคับ"/></div>
     </div>
     <div style="display:flex;gap:10px;margin-top:18px;justify-content:flex-end;">
@@ -11849,7 +11849,7 @@ function renderSummary() {
   })).filter(d=>d.v>0);
 
   document.getElementById('chartsRow').innerHTML =
-    '<div class="chart-card" style="grid-column:1/-1;"><div class="chart-title">📋 สถานะ Order</div>' + (statusData.length ? hBarChart(statusData) : '<div style="text-align:center;color:#94A3B8;padding:24px;font-size:12px;">ยังไม่มีข้อมูล</div>') + '</div>';
+    '<div class="chart-card" style="grid-column:1/-1;"><div class="chart-title">📋 สถานะออเดอร์</div>' + (statusData.length ? hBarChart(statusData) : '<div style="text-align:center;color:#94A3B8;padding:24px;font-size:12px;">ยังไม่มีข้อมูล</div>') + '</div>';
 }
 
 
@@ -13028,7 +13028,6 @@ function confirmAssignOrder(orderNum, ids) {
     }
   }
 
-  _autoResUnblockOrder(orderNum);   // [AUTO-RES] ผูกเองแล้ว → เปิดจองอัตโนมัติของออเดอร์นี้กลับ
   try { logAudit('ผูกเสาเข้าออเดอร์', orderNum, (_assignOrderPile || '-') + ' · ' + moveQty + ' ' + _unitOf(_aunit)); } catch(e){}
   _logStockMove(_apile, moveQty, _aunit, false, orderNum);
   closeAssignOrderModal();
@@ -14526,7 +14525,9 @@ function umRefresh() {
         </td>
         <td style="font-size:11px;color:#64748B;">${u.addedBy||'-'}</td>
         <td style="font-size:11px;color:#64748B;">${addedAt}</td>
-        <td>${isMe ? '<span style="font-size:11px;color:#94A3B8;">ไม่สามารถลบตัวเองได้</span>' :
+        <td style="white-space:nowrap;">
+          ${u.email ? `<button class="btn btn-ghost btn-sm" onclick="umResetPassword(${_jsq(u.email)})" title="ส่งลิงก์ตั้งรหัสผ่านใหม่ไปที่อีเมลนี้">🔑 รีเซ็ตรหัส</button>` : ''}
+          ${isMe ? '<span style="font-size:11px;color:#94A3B8;">ลบตัวเองไม่ได้</span>' :
           `<button class="btn btn-danger btn-sm" onclick="umDeleteUser('${u.uid}','${u.email||''}')">🗑 ลบ</button>`}
         </td>
       </tr>`;
@@ -14568,6 +14569,31 @@ function umDeleteUser(uid, email) {
   db.ref(K_USER_ROLES + '/' + uid).remove()
     .then(() => { logAudit('ลบผู้ใช้', email, 'สิทธิ์เดิม: ' + _delRoleLbl); showToast('🗑 ลบผู้ใช้เรียบร้อย'); umRefresh(); })   // [FIX#B34]
     .catch(() => showToast('⚠️ ลบไม่ได้ ลองใหม่'));
+}
+
+/* ส่งลิงก์ตั้งรหัสผ่านใหม่ไปที่อีเมลของผู้ใช้
+   ตั้งรหัสให้เขาตรง ๆ จากหน้าเว็บทำไม่ได้ — เว็บแบบนี้ไม่มีสิทธิ์แตะบัญชีคนอื่น
+   ต้องมีเซิร์ฟเวอร์แยก (Admin SDK) การส่งลิงก์ให้เจ้าตัวตั้งเองจึงเป็นทางเดียวที่ทำได้ที่นี่
+   รหัสเดิมยังใช้ได้จนกว่าเขาจะกดลิงก์แล้วตั้งใหม่ กดผิดคนจึงไม่ทำให้ใครเข้าระบบไม่ได้ */
+function umResetPassword(email) {
+  if (_currentRole !== 'admin') { showToast('⛔ เฉพาะ Admin เท่านั้น'); return; }
+  const em = String(email || '').trim();
+  if (!em) { showToast('⚠️ ผู้ใช้คนนี้ไม่มีอีเมลในระบบ'); return; }
+  if (!confirm('ส่งลิงก์ตั้งรหัสผ่านใหม่ไปที่\n\n' + em +
+               '\n\nเจ้าตัวต้องเปิดอีเมลแล้วกดลิงก์เพื่อตั้งรหัสเอง' +
+               '\nรหัสเดิมยังใช้ได้จนกว่าเขาจะตั้งใหม่\n\nส่งเลยไหม?')) return;
+  auth.sendPasswordResetEmail(em)
+    .then(() => {
+      logAudit('ส่งอีเมลตั้งรหัสผ่านใหม่', em, 'ส่งลิงก์ให้เจ้าตัวตั้งรหัสเอง');
+      showToast('📧 ส่งลิงก์ไปที่ ' + em + ' แล้ว');
+    })
+    .catch(e => {
+      let msg = (e && e.message) || 'ส่งไม่สำเร็จ';
+      if (e && e.code === 'auth/user-not-found')     msg = '⚠️ ไม่พบบัญชีนี้ใน Firebase (อาจถูกลบไปแล้ว)';
+      if (e && e.code === 'auth/invalid-email')      msg = '⚠️ รูปแบบอีเมลไม่ถูกต้อง ส่งไม่ได้';
+      if (e && e.code === 'auth/too-many-requests')  msg = '⚠️ ส่งถี่เกินไป รอสักครู่แล้วลองใหม่';
+      showToast(msg);
+    });
 }
 
 function umAddUser() {
@@ -14626,7 +14652,6 @@ function umAddUser() {
 //   · ยอดรวมของกองไม่เปลี่ยน แค่ย้ายฝั่ง → หน้า "ตรวจข้อมูลสต็อก" ยังตรงเหมือนเดิม
 //   · ออเดอร์ส่งครบ / ยกเลิก / ลดจำนวน → คืนของที่จองอัตโนมัติกลับเป็นเสาค้างสต็อก
 //   · แตะเฉพาะการ์ดที่ระบบจองเอง (autoRes:true) — การ์ดที่คนเพิ่ม/ผูกเองไม่ยุ่งด้วย
-//   · กด 🔒 ที่การ์ด ⚡ = สั่งปิดจองอัตโนมัติของออเดอร์นั้น (ไม่เด้งกลับมาอีก)
 // ══════════════════════════════════════════════════════════════
 let _autoResBusy = false;
 
@@ -14654,7 +14679,7 @@ function _cardLenEq(card, key) {
 }
 // ออเดอร์ใบนี้ต้องจองสต็อกหรือยัง (เกณฑ์เดียวกับตัวเลข "จอง" บนการ์ดสต็อก)
 function _autoResOrderActive(o) {
-  if (!o || isPendingOrder(o) || o._noAutoRes) return false;
+  if (!o || isPendingOrder(o)) return false;
   if (o._forceRes) return true;   // สั่งจองเองจากปุ่ม "⚡ จองเลย"
   return reserveStatusOK(o);
 }
@@ -14688,8 +14713,7 @@ function autoResJobs(pileName) {
         qty: it.qty || 0, delivered: realDelivered(o, it, idx), need: need,
         manual: (typeof _fdDeltaOf === 'function') ? (+_fdDeltaOf(o.orderNum, idx) || 0) : 0,
         unit: _unitOf(it.unit),
-        canReserveNow: _autoResOrderActive(o),
-        blocked: !!o._noAutoRes
+        canReserveNow: _autoResOrderActive(o)
       });
     });
   });
@@ -14735,10 +14759,7 @@ function renderSdJobs() {
   const body = pending.map(j => {
     const got = j._got, short = j._short;
     let st, btn = '';
-    if (j.blocked) {
-      st = '<span style="color:#92400E;">⏸ พักงาน</span>';
-      btn = '';
-    } else if (!j.canReserveNow) {
+    if (!j.canReserveNow) {
       st = '<span style="color:#92400E;">⏳ รอกด 🏭 รับ</span>';
       btn = '';
     } else if (offQty <= 0) {
@@ -14765,17 +14786,9 @@ function renderSdJobs() {
     + body + '</div>';
 }
 
-// ปุ่ม "⚡ จองเลย" — จองให้ออเดอร์นี้ทันทีแม้สถานะยังไม่ถึงเกณฑ์จองปกติ
-// ปิด/เปิดจองอัตโนมัติเฉพาะออเดอร์ใบเดียว
-function _autoResUnblockOrder(orderNum) {
-  const on = String(orderNum || '').trim();
-  if (!on) return;
-  const orders = getOrders();
-  const o = orders.find(x => String(x.orderNum || '').trim() === on);
-  if (!o || !o._noAutoRes) return;
-  delete o._noAutoRes;
-  saveOrders(orders);
-}
+// หมายเหตุ: เคยมีฟีเจอร์ "พักการจองอัตโนมัติรายออเดอร์" (_noAutoRes) อยู่ตรงนี้
+// แต่ไม่มีที่ไหนในระบบสั่งเปิดเลย ปุ่ม 🔒 ที่คอมเมนต์เก่าพูดถึงไม่เคยถูกสร้างขึ้นจริง
+// โค้ดที่เหลือจึงเป็นทางที่วิ่งไปไม่ถึงทั้งหมด เอาออกแล้ว
 
 // ความต้องการของทุกออเดอร์ที่ยังต้องส่ง → { 'order|||pile': {orderNum, pile, need, keys[]} }
 function autoResDemand() {

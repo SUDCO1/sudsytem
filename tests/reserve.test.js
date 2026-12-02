@@ -160,8 +160,11 @@ ok('ส่งครบเพราะคีย์มือ → ยังจอ�
   _autoResOrderActive(order({ qty: 24, sent: 0, man: 24, status: 'ส่งครบ' })) === true);
 ok('ส่งครบของจริง → เลิกจอง',
   _autoResOrderActive(order({ qty: 24, sent: 24, man: 0, status: 'ส่งครบ' })) === false);
-var blocked = order({ qty: 24, sent: 0, man: 0 });
-blocked._noAutoRes = true;
-ok('ใบที่สั่งพักงานไว้ → ไม่จอง', _autoResOrderActive(blocked) === false);
+// ฟีเจอร์ "พักการจองอัตโนมัติรายออเดอร์" (_noAutoRes) ถูกถอดออกแล้ว
+// เพราะไม่มีที่ไหนในระบบสั่งเปิดเลย ปุ่มที่คอมเมนต์เก่าพูดถึงไม่เคยถูกสร้าง
+// ข้อมูลเก่าที่ยังมีธงนี้ค้างอยู่ ต้องไม่ทำให้ลานเลิกจองของแบบเงียบ ๆ
+var leftover = order({ qty: 24, sent: 0, man: 0 });
+leftover._noAutoRes = true;
+ok('ธงพักงานที่ค้างจากข้อมูลเก่า ไม่มีผลแล้ว', _autoResOrderActive(leftover) === true);
 
 report('จองสต็อก + แผงงานในลาน');

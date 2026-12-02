@@ -78,7 +78,8 @@ ok('ช่องส่งพาไปหน้าลงเลขเอง', has(
 section('ของที่เอาออกแล้ว ต้องไม่กลับมา');
 
 ['paeb-fdbar', 'paeb-fdchip', '_fdFlags', 'data-fgo', 'data-fdrow',
- 'fd-flash', 'paeb-mbox', 'td.manual', 'FDBAR'].forEach(function (t) {
+ 'fd-flash', 'paeb-mbox', 'td.manual', 'FDBAR',
+ '_autoResUnblockOrder', 'j.blocked', '⏸ พักงาน'].forEach(function (t) {
   ok('ไม่เหลือ ' + t, !has(t));
 });
 
