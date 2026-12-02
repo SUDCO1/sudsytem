@@ -5602,7 +5602,9 @@ window.YARD = (function(){
     if(BLOCKS[prefix]==null) return;
     if(BLOCKS[prefix]>=60){ alert("บล็อก "+prefix+" เต็มแล้ว (สูงสุด 60 ช่อง)"); return; }
     BLOCKS[prefix]=BLOCKS[prefix]+1;
-    saveBlocks(); renderAll();
+    saveBlocks();
+    _yardAudit("เพิ่มช่องในลาน", prefix, "บล็อก " + prefix + " · " + (BLOCKS[prefix]-1) + " → " + BLOCKS[prefix] + " ช่อง");
+    renderAll();
   }
   function removeSlot(prefix){
     if(!_canEditYard()){ alert("ไม่มีสิทธิ์แก้ไขช่องลาน (ขอสิทธิ์ที่หน้าตั้งค่า)"); return; }
@@ -5611,7 +5613,9 @@ window.YARD = (function(){
     const lastId=prefix+N;
     if(lotsOf(lastId).length){ alert("ช่อง "+lastId+" ยังมีของอยู่ ต้องย้ายของออกก่อนถึงจะลบช่องได้"); return; }
     BLOCKS[prefix]=N-1;
-    saveBlocks(); renderAll();
+    saveBlocks();
+    _yardAudit("ลบช่องในลาน", prefix, "บล็อก " + prefix + " · " + N + " → " + (N-1) + " ช่อง (ลบช่อง " + lastId + ")");
+    renderAll();
   }
   const nz=v=>(v==null||v==="")?"-":(""+v).trim();
   const fmtDate=iso=>{ if(!iso) return "วันนี้"; try{ return new Date(iso).toLocaleDateString("th-TH",{day:"2-digit",month:"short",year:"numeric"}); }catch(e){ return iso; } };
@@ -5653,7 +5657,23 @@ window.YARD = (function(){
     try{ localStorage.setItem(LS_LOG, JSON.stringify(trimmed)); }catch(e){}
     try{ if(typeof db!=="undefined" && db) db.ref("sud/yardLog").set(trimmed); }catch(e){}   // [YARD-CLOUD] ซิงค์ประวัติลานขึ้น Firebase
   }
-  function logEvent(action, d){ loadLog(); LOG.push(Object.assign({ts:Date.now(), action:action}, d||{})); saveLog(); }
+  // ใครเป็นคนทำ — เดิมประวัติลานบอกแค่ว่าของย้ายไปไหน ไม่บอกว่าใครย้าย
+  function _who(){ try{ return (typeof _currentUser!=="undefined" && _currentUser && _currentUser.email) ? _currentUser.email : "-"; }catch(e){ return "-"; } }
+  const _ACT_TH = { place:"จัดลงลาน", move:"ย้ายกองในลาน", out:"เอาของออกจากลาน" };
+  function logEvent(action, d){
+    loadLog();
+    const e = Object.assign({ts:Date.now(), action:action, by:_who()}, d||{});
+    LOG.push(e); saveLog();
+    // ส่งเข้าบันทึกการใช้งานหลักด้วย ประวัติลานเก็บแค่ 500 รายการล่าสุด ของเก่าหายเอง
+    try{
+      if (typeof logAudit === "function")
+        logAudit(_ACT_TH[action] || ("ลาน: " + action), e.full || e.spec || "-",
+                 (e.from||"-") + " → " + (e.to||"-") + " · " + (e.qty||0) + " " + (e.unit||"ต้น"));
+    }catch(err){}
+  }
+  function _yardAudit(action, target, detail){
+    try{ if (typeof logAudit === "function") logAudit(action, target, detail||""); }catch(e){}
+  }
 
   // ---- spec helpers (เทียบเต็มสเปค: ชนิด|ยาว|เชื่อม|เหล็ก|บ่า) ----
   // ตัดส่วนหลัง "/" ของ format เก่า (ยาว/เชื่อม/เหล็ก/.../บ่า) ให้เหลือแค่ความยาวจริง
@@ -5955,6 +5975,7 @@ window.YARD = (function(){
       <div style="display:flex;justify-content:space-between;font-size:12px;color:#64748b;"><span>${act}</span><span>${esc(dt)}</span></div>
       <div style="font-weight:600;margin-top:3px;">${esc(e.full||e.spec||"")} · ${e.qty} ${uTag(e.unit||"ต้น")}</div>
       <div style="font-size:12px;color:#475569;margin-top:2px;">${esc(e.from||"-")} → ${esc(e.to||"-")}</div>
+      ${e.by && e.by!=="-" ? `<div style="font-size:11.5px;color:#94a3b8;margin-top:3px;">โดย ${esc(e.by)}</div>` : ""}
     </div>`;
   }
   function openHist(){ loadLog(); const rev=LOG.slice().reverse();
@@ -7711,7 +7732,13 @@ function auditAutoPurge() {
       if (!v) return;
       const updates = {};
       Object.keys(v).forEach(k => { updates[k] = null; });
-      if (Object.keys(updates).length) db.ref(K_AUDIT).update(updates).catch(()=>{});
+      const _n = Object.keys(updates).length;
+      if (!_n) return;
+      // บันทึกหลังลบเสร็จ ไม่ใช่ก่อน — ถ้าเขียนก่อน บรรทัดนี้จะโดนลบไปพร้อมกัน
+      return db.ref(K_AUDIT).update(updates)
+        .then(() => logAudit('ลบ log อัตโนมัติ (ครบกำหนดเก็บ)', days + ' วัน',
+                             'ลบ ' + _n + ' รายการที่เก่ากว่า ' + _auditFmtTime(cutoff)))
+        .catch(()=>{});
     })
     .catch(()=>{});
 }
@@ -7735,9 +7762,14 @@ function auditDeleteRange(fromTs, toTs) {
     });
   const _loop = () => _round().then(more => more ? _loop() : null);
   _loop()
-    .then(() => showToast(_total === 0
-      ? 'ℹ️ ไม่มี log ในช่วงที่เลือก'
-      : '🗑 ลบ log ' + _total + ' รายการแล้ว'))
+    .then(() => {
+      // บันทึกหลังลบเสร็จ บรรทัดนี้ลงเวลาปัจจุบัน จึงอยู่นอกช่วงที่เพิ่งลบไป
+      if (_total > 0) logAudit('ลบ log ตามช่วงเวลา',
+        _auditFmtTime(fromTs) + ' – ' + _auditFmtTime(toTs), 'ลบ ' + _total + ' รายการ');
+      showToast(_total === 0
+        ? 'ℹ️ ไม่มี log ในช่วงที่เลือก'
+        : '🗑 ลบ log ' + _total + ' รายการแล้ว');
+    })
     .catch(() => showToast('⚠️ ลบไม่สำเร็จ ลองใหม่'));
 }
 function _startOfToday() { const d = new Date(); d.setHours(0,0,0,0); return d.getTime(); }
@@ -7764,8 +7796,16 @@ function auditDeleteCustom() {
 }
 function auditDeleteAll() {
   if (!confirm('⚠️ ลบ log ทั้งหมดถาวร? กู้คืนไม่ได้นะครับ')) return;
-  db.ref(K_AUDIT).set({})
-    .then(() => showToast('🗑 ลบ log ทั้งหมดแล้ว'))
+  // นับก่อนลบ จะได้บอกได้ว่าหายไปกี่รายการ แล้วค่อยเขียนบรรทัดบันทึกหลังลบเสร็จ
+  db.ref(K_AUDIT).once('value')
+    .then(snap => { const v = snap.val(); return v ? Object.keys(v).length : 0; })
+    .catch(() => -1)
+    .then(_n => db.ref(K_AUDIT).set({})
+      .then(() => {
+        logAudit('ลบ log ทั้งหมด', '-',
+          'ล้างประวัติการใช้งานทั้งหมดถาวร' + (_n >= 0 ? ' · ' + _n + ' รายการ' : ''));
+        showToast('🗑 ลบ log ทั้งหมดแล้ว');
+      }))
     .catch(() => showToast('⚠️ ลบไม่สำเร็จ ลองใหม่'));
 }
 // บันทึกจำนวนวันเก็บ log อัตโนมัติ (จากหน้าตั้งค่า)
@@ -7773,8 +7813,11 @@ function saveAuditPurgeDays() {
   const v = parseInt(document.getElementById('cfgAuditDays')?.value);
   const days = (isNaN(v) || v < 0) ? 0 : v;
   const cfg = getConfig();
+  const _old = parseInt(cfg.auditAutoPurgeDays) || 0;
   cfg.auditAutoPurgeDays = days;
   saveConfigData(cfg);
+  const _dayTxt = n => n > 0 ? (n + ' วัน') : 'ไม่ลบอัตโนมัติ';
+  if (_old !== days) logAudit('ตั้งอายุการเก็บ log', _dayTxt(days), _dayTxt(_old) + ' → ' + _dayTxt(days));
   _auditPurgeLastRun = 0; // ให้รันรอบใหม่ได้ทันที
   showToast(days > 0 ? ('✅ ตั้งให้เก็บ log ' + days + ' วัน') : '✅ ปิดการลบอัตโนมัติแล้ว');
   setTimeout(() => { try { auditAutoPurge(); } catch(e){} }, 600);
@@ -7950,7 +7993,10 @@ function auditDeleteSelected() {
   const updates = {};
   keys.forEach(k => updates[k] = null);
   db.ref(K_AUDIT).update(updates)
-    .then(() => showToast('🗑 ลบ ' + keys.length + ' รายการแล้ว'))
+    .then(() => {
+      logAudit('ลบ log ที่เลือก', keys.length + ' รายการ', '');
+      showToast('🗑 ลบ ' + keys.length + ' รายการแล้ว');
+    })
     .catch(() => showToast('⚠️ ลบไม่สำเร็จ ลองใหม่'));
 }
 
@@ -8240,12 +8286,15 @@ function setUnit(val){
     syncUnitPickers();
     return;
   }
+  const _oldUnit = (_cache && _cache.config && _cache.config.unit) || '-';
   if (_cache && _cache.config) _cache.config.unit = val;
   try {
     const cfg = JSON.parse(JSON.stringify(getConfig()));
     cfg.unit = val;
     if (typeof saveConfigData === 'function') saveConfigData(cfg);
   } catch(e){}
+  // เปลี่ยนหน่วยกระทบทั้งระบบ ต้องรู้ว่าใครเปลี่ยนและเปลี่ยนจากอะไร
+  if (_oldUnit !== val) { try { logAudit('เปลี่ยนหน่วยเริ่มต้นของระบบ', val, _oldUnit + ' → ' + val); } catch(e){} }
   applyUnitLabels();
   if (typeof showToast === 'function') showToast('📏 ตั้งหน่วยเริ่มต้นเป็น "' + val + '" แล้ว (ของที่บันทึกไว้แล้วไม่เปลี่ยน)');
 }
@@ -9488,6 +9537,8 @@ function autoSaveCustomer(name, tel, addr) {
   if (!exists) {
     custs.push({ name, tel, addr: addr || '' });
     saveCustomers(custs);
+    // เดิมมีแต่ปุ่ม "เพิ่มลูกค้า" ที่บันทึก ลูกค้าที่โผล่มาเองตอนคีย์ออเดอร์ไม่มีร่องรอย
+    try { logAudit('เพิ่มลูกค้า (อัตโนมัติจากออเดอร์)', name, tel + (addr ? ' · ' + addr : '')); } catch(e){}
   }
 }
 
@@ -14369,6 +14420,8 @@ function autoSaveSettings() {
   if (_currentRole !== 'admin') return;
   if (!_cfg) _cfg = JSON.parse(JSON.stringify(getConfig()));
   saveConfigData(_cfg); populateAllDropdowns();
+  // เดิมการแก้ตั้งค่าทางนี้ไม่เข้าบันทึกการใช้งาน ทั้งที่ปุ่มบันทึกปกติเข้า
+  try { logAudit('บันทึกการตั้งค่า (อัตโนมัติ)', _cfg.companyName || '-', 'แก้จากหน้าตั้งค่า'); } catch(e){}
   showToast('💾 บันทึกอัตโนมัติแล้ว');
 }
 

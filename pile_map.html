@@ -367,6 +367,20 @@ async function rest(path, opt) {
    นี่เป็นแค่การซ่อนปุ่ม ไม่ใช่การป้องกันจริง — anon key เปิดสิทธิ์เขียนให้ทุกคนอยู่แล้ว
    ใครเปิด view-source ก็ยิง API เองได้ ตัวนี้มีไว้กันกดพลาด ไม่ได้มีไว้กันคนตั้งใจ */
 let canEdit = true;
+/* ส่งรายการเข้า "บันทึกการใช้งาน" ของหน้าหลัก
+   แผนที่ถูกเปิดเป็นกรอบ iframe อยู่ในหน้าหลัก โดเมนเดียวกัน เรียก logAudit ของหน้าแม่ได้ตรง ๆ
+   ถ้าเปิดไฟล์แผนที่เดี่ยว ๆ (ไม่มีหน้าแม่) ก็แค่ข้ามไป ไม่ให้ทั้งหน้าพังเพราะบันทึกไม่ได้ */
+function mapAudit(action, target, detail) {
+  try {
+    const p = window.parent;
+    if (p && p !== window && typeof p.logAudit === 'function')
+      p.logAudit('แผนที่เสาเข็ม: ' + action, target || '-', detail || '');
+  } catch (e) {}
+}
+// ชื่อสีที่คนอ่านรู้เรื่อง เช่น "15-16" ถ้ายังไม่ได้ตั้งชื่อก็ใช้รหัสสีแทน
+function lvName(k) { const l = (typeof LV !== 'undefined') ? LV[k] : null; return l ? (((l.label || '') + '').trim() || l.color) : '-'; }
+function pinWhere(p) { return 'พิกัด ' + p.lat + ', ' + p.lng + (p.n ? ' · ไซต์ ' + p.n : ''); }
+
 function resolveCanEdit() {
   try {
     const v = window.PILEMAP_CANEDIT;
@@ -1142,6 +1156,7 @@ map.on('click', e => {
   drawPin(p);
   save();
   refreshCounts();
+  mapAudit('ปักหมุด', lvName(p.k), pinWhere(p));
 });
 
 // ป๊อปอัปถูกสร้างใหม่ทุกครั้งที่เปิด เลยดักคลิกที่ document แทนการผูกปุ่มทีละตัว
@@ -1151,9 +1166,11 @@ document.addEventListener('click', e => {
   if (del) {
     snapshot();
     const id = del.dataset.del;
+    const _gone = pins.find(p => p.id === id);
     pins = pins.filter(p => p.id !== id);
     if (layers[id]) { map.removeLayer(layers[id]); delete layers[id]; }
     save(); refreshCounts(); map.closePopup();
+    if (_gone) mapAudit('ลบหมุด', lvName(_gone.k), pinWhere(_gone));
     return;
   }
   const c = e.target.closest('.pp-c');
@@ -1161,11 +1178,13 @@ document.addEventListener('click', e => {
     snapshot();
     const p = pins.find(x => x.id === c.dataset.pin);
     if (!p) return;
+    const _from = lvName(p.k);
     p.k = c.dataset.k;
     const m = layers[p.id];
     m.setStyle({ fillColor: LV[p.k].color });
     m.unbindTooltip().bindTooltip(pinTip(p), tipOpts());
     save(); refreshCounts(); map.closePopup();
+    mapAudit('เปลี่ยนสีหมุด', lvName(p.k), _from + ' → ' + lvName(p.k) + ' · ' + pinWhere(p));
   }
 });
 
@@ -1173,21 +1192,29 @@ document.addEventListener('click', e => {
    ไม่เก็บ snapshot ให้ "เลิกทำ" ทุกตัวอักษร ไม่งั้นกดเลิกทำหนึ่งครั้งจะถอยได้แค่อักษรเดียว
    เก็บครั้งเดียวตอนเริ่มแก้ชื่อหมุดตัวนั้น กดเลิกทำจึงได้ชื่อเดิมกลับมาทั้งคำ
    save() มีหน่วง 400 ms อยู่แล้ว การพิมพ์รัวจึงไม่กลายเป็นยิงเซิร์ฟเวอร์ทุกตัวอักษร */
-let nameEditing = null;
+let nameEditing = null, nameBefore = '';
 document.addEventListener('input', e => {
   if (!canEdit) return;
   const box = e.target.closest('.pp-nin');
   if (!box) return;
   const p = pins.find(x => x.id === box.dataset.name);
   if (!p) return;
-  if (nameEditing !== p.id) { snapshot(); nameEditing = p.id; }
+  if (nameEditing !== p.id) { snapshot(); nameEditing = p.id; nameBefore = p.n || ''; }
   p.n = pinName(box.value);
   const m = layers[p.id];
   if (m) m.unbindTooltip().bindTooltip(pinTip(p), tipOpts());
   save();
 });
 // ปิดป๊อปอัปแล้วถือว่าจบการแก้ชื่อรอบนี้ รอบหน้าจึงเก็บ snapshot ใหม่
-map.on('popupclose', () => { nameEditing = null; });
+map.on('popupclose', () => {
+  // บันทึกครั้งเดียวตอนปิดป๊อปอัป ถ้าเขียนทุกตัวอักษร บันทึกการใช้งานจะเต็มไปด้วยขยะ
+  if (nameEditing) {
+    const p = pins.find(x => x.id === nameEditing);
+    if (p && (p.n || '') !== nameBefore)
+      mapAudit('ตั้งชื่อไซต์ของหมุด', lvName(p.k), (nameBefore || '(ไม่มีชื่อ)') + ' → ' + ((p.n || '') || '(ไม่มีชื่อ)'));
+  }
+  nameEditing = null; nameBefore = '';
+});
 
 /* ============================================================
    ตารางสี: โหมดปกติ = ปุ่มเลือกสี / โหมดตั้งค่า = แก้สีกับความยาว
@@ -1294,8 +1321,25 @@ levelsBox.addEventListener('input', e => {
 });
 // ถ่ายรูปสถานะไว้ตอนเริ่มแก้ครั้งแรกของช่องนั้น ไม่ใช่ทุกตัวอักษร
 // ไม่งั้นกดเลิกทำหนึ่งครั้งจะย้อนได้แค่ตัวอักษรเดียว
+let lvBefore = null;
 levelsBox.addEventListener('focusin', e => {
-  if (e.target.matches('.ec, .et')) snapshot();
+  if (!e.target.matches('.ec, .et')) return;
+  snapshot();
+  const row = e.target.closest('.lv');
+  const l = row ? LV[row.dataset.k] : null;
+  lvBefore = l ? { k:l.k, color:l.color, label:l.label || '' } : null;
+});
+// บันทึกตอนออกจากช่อง ค่าสุดท้ายครั้งเดียว ไม่ใช่ทุกตัวอักษรหรือทุกการเลื่อนจานสี
+levelsBox.addEventListener('focusout', e => {
+  if (!e.target.matches('.ec, .et') || !lvBefore) return;
+  const l = LV[lvBefore.k];
+  if (l) {
+    if ((l.label || '') !== lvBefore.label)
+      mapAudit('แก้ชื่อสีในตาราง', (l.label || '(ไม่มีชื่อ)'), (lvBefore.label || '(ไม่มีชื่อ)') + ' → ' + (l.label || '(ไม่มีชื่อ)'));
+    if (l.color !== lvBefore.color)
+      mapAudit('แก้สีในตาราง', lvName(l.k), lvBefore.color + ' → ' + l.color);
+  }
+  lvBefore = null;
 });
 
 function addLevel() {
@@ -1305,6 +1349,7 @@ function addLevel() {
   const color = SPARE.find(c => used.indexOf(c) === -1) || '#888888';
   levels.push({ k:newKey(), color:color, label:'' });
   indexLevels(); save(); renderLevels();
+  mapAudit('เพิ่มสีในตาราง', color, 'รวม ' + levels.length + ' สี');
   // โฟกัสช่องชื่อของแถวใหม่ทันที จะได้พิมพ์ต่อได้เลยไม่ต้องเล็งเมาส์
   const last = levelsBox.lastElementChild;
   if (last) { const t = last.querySelector('.et'); if (t) t.focus(); }
@@ -1315,12 +1360,14 @@ function removeLevel(k) {
   if (levels.length <= 1) { toast('ต้องเหลือสีไว้อย่างน้อย 1 สี'); return; }
   const used = pins.filter(p => p.k === k).length;
   if (used && !confirm('สีนี้มีหมุดอยู่ ' + used + ' จุด\nลบสีแล้วหมุดเหล่านั้นจะหายไปด้วย\n(กด "เลิกทำ" เอากลับได้)')) return;
+  const _nm = lvName(k);
   snapshot();
   levels = levels.filter(l => l.k !== k);
   pins = pins.filter(p => p.k !== k);
   indexLevels();
   if (!LV[selected]) selected = levels[0].k;
   save(); redrawAll();
+  mapAudit('ลบสีในตาราง', _nm, used ? ('หมุดที่ใช้สีนี้หายไปด้วย ' + used + ' จุด') : 'ไม่มีหมุดที่ใช้สีนี้');
 }
 
 document.getElementById('addLevel').onclick = addLevel;
@@ -1429,15 +1476,18 @@ document.getElementById('undo').onclick = () => {
   if (!LV[selected]) selected = levels[0].k;
   save(); redrawAll();
   document.getElementById('undo').disabled = !undoStack.length;
+  mapAudit('เลิกทำ', '-', 'ย้อนกลับ · เหลือหมุด ' + pins.length + ' จุด · สี ' + levels.length + ' สี');
   toast('ย้อนกลับแล้ว');
 };
 
 document.getElementById('clear').onclick = () => {
   if (!pins.length || !canEdit) return;
   if (!confirm('ลบหมุดทั้งหมด ' + pins.length + ' จุด?\n(กด "เลิกทำ" เอากลับได้)')) return;
+  const _n = pins.length;
   snapshot();
   pins = [];
   save(); redrawAll();
+  mapAudit('ล้างหมุดทั้งหมด', _n + ' จุด', 'กดเลิกทำเอากลับได้');
   toast('ล้างหมุดแล้ว — กดเลิกทำเพื่อเอากลับ');
 };
 
