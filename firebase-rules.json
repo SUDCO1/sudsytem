@@ -1,0 +1,39 @@
+{
+  "rules": {
+    "config": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "sud": {
+      "auditLog":         { ".read": "auth != null", ".write": "auth != null" },
+      "config":           { ".read": "auth != null", ".write": "auth != null" },
+      "customerPoles":    { ".read": "auth != null", ".write": "auth != null" },
+      "customers":        { ".read": "auth != null", ".write": "auth != null" },
+      "orderCounter":     { ".read": "auth != null", ".write": "auth != null" },
+      "orderHistory":     { ".read": "auth != null", ".write": "auth != null" },
+      "orders":           { ".read": "auth != null", ".write": "auth != null" },
+      "prodActive":       { ".read": "auth != null", ".write": "auth != null" },
+      "prodErrors":       { ".read": "auth != null", ".write": "auth != null" },
+      "prodLog":          { ".read": "auth != null", ".write": "auth != null" },
+      "shipErrors":       { ".read": "auth != null", ".write": "auth != null" },
+      "stock":            { ".read": "auth != null", ".write": "auth != null" },
+      "stockLog":         { ".read": "auth != null", ".write": "auth != null" },
+      "stockMigratedAt":  { ".read": "auth != null", ".write": "auth != null" },
+      "stockVariants":    { ".read": "auth != null", ".write": "auth != null" },
+      "tcEvents":         { ".read": "auth != null", ".write": "auth != null" },
+      "yardBlocks":       { ".read": "auth != null", ".write": "auth != null" },
+      "yardLog":          { ".read": "auth != null", ".write": "auth != null" },
+      "yardState":        { ".read": "auth != null", ".write": "auth != null" },
+
+      "userRoles": {
+        ".read": "auth != null",
+        ".write": "root.child('sud/userRoles').child(auth.uid).child('role').val() === 'admin'"
+      },
+
+      "userLogins": {
+        ".read": "root.child('sud/userRoles').child(auth.uid).child('role').val() === 'admin'",
+        ".write": "root.child('sud/userRoles').child(auth.uid).child('role').val() === 'admin'"
+      }
+    }
+  }
+}
