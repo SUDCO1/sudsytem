@@ -7074,6 +7074,10 @@ const auth = firebase.auth();
 // roles เก็บใน Firebase: sud/userRoles/{uid} = 'admin'|'manager'|'sale'
 // ══════════════════════════════════════════════════════════════
 const K_USER_ROLES = 'sud/userRoles';
+// รหัสผ่านที่บริษัทตั้งให้พนักงาน — เก็บไว้ให้แอดมินเปิดดูได้เวลาลูกน้องลืม
+// แยกกิ่งออกมาต่างหาก ไม่ปนกับข้อมูลอื่น เพื่อให้ล็อกด้วยกฎ Firebase แค่กิ่งเดียวจบ
+// ไม่เก็บรหัสของบัญชีแอดมิน — ถ้ากิ่งนี้หลุด อย่างน้อยคนคุมระบบต้องไม่หลุดไปด้วย
+const K_USER_LOGINS = 'sud/userLogins';
 
 let _currentUser  = null;
 let _currentRole  = null; // 'admin' | 'manager' | 'sale'
@@ -14502,12 +14506,14 @@ function umRefresh() {
   db.ref(K_USER_ROLES).once('value').then(snap => {
     const data = snap.val() || {};
     const users = Object.entries(data).map(([uid, val]) => ({ uid, ...val }));
+    _umUsersCache = users;
     if (!users.length) {
       container.innerHTML = '<div class="um-loading">ยังไม่มีผู้ใช้ในระบบ — เพิ่มคนแรกได้เลย</div>';
       return;
     }
+    const _isAdminNow = (_currentRole === 'admin');
     let html = `<div class="table-wrap"><table class="um-table">
-      <thead><tr><th>อีเมล</th><th>สิทธิ์</th><th>เพิ่มโดย</th><th>วันที่เพิ่ม</th><th>จัดการ</th></tr></thead><tbody>`;
+      <thead><tr><th>อีเมล</th><th>สิทธิ์</th>${_isAdminNow ? '<th>รหัสผ่าน</th>' : ''}<th>เพิ่มโดย</th><th>วันที่เพิ่ม</th><th>จัดการ</th></tr></thead><tbody>`;
     users.forEach(u => {
       const isMe = _currentUser && u.uid === _currentUser.uid;
       const addedAt = u.addedAt ? new Date(u.addedAt).toLocaleDateString('th-TH') : '-';
@@ -14523,6 +14529,13 @@ function umRefresh() {
           </select>
           ${isMe ? '' : `<button class="btn btn-primary btn-sm" onclick="umChangeRole('${u.uid}')">💾 บันทึก</button>`}
         </td>
+        ${_isAdminNow ? `<td id="pwcell_${u.uid}" style="font-size:12px;white-space:nowrap;">
+          ${u.role === 'admin'
+            ? '<span style="color:#94A3B8;">— ไม่เก็บของแอดมิน</span>'
+            : `<span style="letter-spacing:2px;color:#94A3B8;">••••••</span>
+               <button class="btn btn-ghost btn-sm" style="padding:2px 7px;" title="เปิดดูรหัสที่บริษัทตั้งให้"
+                 onclick="umShowPassword('${u.uid}', ${_jsq(u.email || '')})">👁</button>`}
+        </td>` : ''}
         <td style="font-size:11px;color:#64748B;">${u.addedBy||'-'}</td>
         <td style="font-size:11px;color:#64748B;">${addedAt}</td>
         <td style="white-space:nowrap;">
@@ -14567,8 +14580,53 @@ function umDeleteUser(uid, email) {
   const _delOpt = _delSel ? _delSel.querySelector('option[selected]') : null;
   const _delRoleLbl = (_delOpt && _delOpt.value) ? getRoleLabel(_delOpt.value) : 'ไม่มีตำแหน่ง';
   db.ref(K_USER_ROLES + '/' + uid).remove()
+    .then(() => db.ref(K_USER_LOGINS + '/' + uid).remove().catch(() => {}))   // สำเนารหัสต้องไม่ค้างอยู่หลังลบคน
     .then(() => { logAudit('ลบผู้ใช้', email, 'สิทธิ์เดิม: ' + _delRoleLbl); showToast('🗑 ลบผู้ใช้เรียบร้อย'); umRefresh(); })   // [FIX#B34]
     .catch(() => showToast('⚠️ ลบไม่ได้ ลองใหม่'));
+}
+
+let _umUsersCache = [];
+
+/* เปิดดูรหัสที่บริษัทตั้งให้พนักงานคนนั้น
+   รหัสนี้ไม่ได้อ่านมาจาก Firebase Auth (อ่านไม่ได้อยู่แล้ว) แต่เป็นสำเนาที่เราเก็บเอง
+   ตอนกดสร้างบัญชี บัญชีที่สร้างก่อนเปิดฟีเจอร์นี้จึงไม่มีให้ดู ต้องลบแล้วสร้างใหม่
+   กดดูทุกครั้งเข้าบันทึกการใช้งาน จะได้ตามได้ว่าใครเปิดดูรหัสของใครเมื่อไหร่ */
+function umShowPassword(uid, email) {
+  if (_currentRole !== 'admin') { showToast('⛔ เฉพาะ Admin เท่านั้น'); return; }
+  const cell = document.getElementById('pwcell_' + uid);
+  if (!cell) return;
+  cell.innerHTML = '<span style="color:#94A3B8;">⏳ กำลังเปิด...</span>';
+  db.ref(K_USER_LOGINS + '/' + uid).once('value')
+    .then(snap => {
+      const v = snap.val();
+      if (!v || !v.pass) {
+        cell.innerHTML = '<span style="color:#94A3B8;" title="บัญชีนี้สร้างก่อนเปิดฟีเจอร์เก็บรหัส '
+          + 'ถ้าอยากให้มี ต้องลบบัญชีใน Firebase Console แล้วสร้างใหม่ผ่านหน้านี้">— ไม่มีข้อมูล</span>';
+        return;
+      }
+      logAudit('เปิดดูรหัสผ่าน', email || '-', 'แอดมินเปิดดูรหัสที่บริษัทตั้งให้');
+      cell.innerHTML =
+        '<code style="background:#F1F5F9;padding:2px 7px;border-radius:6px;font-size:12.5px;">'
+        + escHtml(v.pass) + '</code>'
+        + ' <button class="btn btn-ghost btn-sm" style="padding:2px 7px;" title="คัดลอก"'
+        + ' onclick="umCopyPassword(' + _jsq(v.pass) + ')">📋</button>'
+        + (v.maybeStale
+            ? '<div style="color:#B45309;font-size:11px;margin-top:3px;">⚠️ เคยส่งลิงก์รีเซ็ตไปแล้ว '
+              + 'ถ้าเจ้าตัวตั้งรหัสใหม่ ตัวนี้จะใช้ไม่ได้</div>'
+            : '');
+    })
+    .catch(e => {
+      // อ่านไม่ได้ = กฎ Firebase ปิดกิ่งนี้ไว้ ซึ่งเป็นเรื่องดี แต่ต้องบอกให้รู้ว่าทำไมไม่ขึ้น
+      cell.innerHTML = '<span style="color:#DC2626;font-size:11px;">⚠️ อ่านไม่ได้ ('
+        + escHtml((e && e.code) || 'error') + ')</span>';
+    });
+}
+
+function umCopyPassword(pass) {
+  try {
+    navigator.clipboard.writeText(String(pass || ''));
+    showToast('📋 คัดลอกรหัสแล้ว');
+  } catch (e) { showToast('⚠️ คัดลอกไม่ได้ ลองเลือกแล้วกด Ctrl+C'); }
 }
 
 /* ส่งลิงก์ตั้งรหัสผ่านใหม่ไปที่อีเมลของผู้ใช้
@@ -14585,6 +14643,12 @@ function umResetPassword(email) {
   auth.sendPasswordResetEmail(em)
     .then(() => {
       logAudit('ส่งอีเมลตั้งรหัสผ่านใหม่', em, 'ส่งลิงก์ให้เจ้าตัวตั้งรหัสเอง');
+      // ถ้าเจ้าตัวกดลิงก์แล้วตั้งรหัสใหม่ สำเนาที่เก็บไว้จะใช้ไม่ได้ แต่เราไม่มีทางรู้
+      // ติดธงไว้ก่อน หน้าจัดการผู้ใช้จะได้เตือนว่าอย่าเพิ่งเชื่อตัวเลขนั้น
+      try {
+        const _u = (_umUsersCache || []).find(x => (x.email || '') === em);
+        if (_u) db.ref(K_USER_LOGINS + '/' + _u.uid + '/maybeStale').set(true).catch(() => {});
+      } catch (e) {}
       showToast('📧 ส่งลิงก์ไปที่ ' + em + ' แล้ว');
     })
     .catch(e => {
@@ -14613,12 +14677,19 @@ function umAddUser() {
   secAuth.createUserWithEmailAndPassword(email, pass)
     .then(cred => {
       const newUid = cred.user.uid;
-      return db.ref(K_USER_ROLES + '/' + newUid).set({
+      const _by = _currentUser ? _currentUser.email : '-';
+      const _saveRole = db.ref(K_USER_ROLES + '/' + newUid).set({
         email: email,
         role: role,
-        addedBy: _currentUser ? _currentUser.email : '-',
+        addedBy: _by,
         addedAt: Date.now()
-      }).then(() => secAuth.signOut());
+      });
+      // เก็บสำเนารหัสไว้ให้แอดมินเปิดดูทีหลัง — ข้ามบัญชีแอดมินเสมอ
+      const _savePass = (role === 'admin') ? Promise.resolve()
+        : db.ref(K_USER_LOGINS + '/' + newUid).set({
+            email: email, pass: pass, setBy: _by, setAt: Date.now()
+          }).catch(() => {});   // เก็บไม่ได้ก็ไม่ควรทำให้การสร้างบัญชีล้ม
+      return Promise.all([_saveRole, _savePass]).then(() => secAuth.signOut());
     })
     .then(() => {
       const _roleLbl = role ? getRoleLabel(role) : 'ไม่มีตำแหน่ง';
