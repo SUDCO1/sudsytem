@@ -8966,7 +8966,9 @@ function renderOrderItemsDraft() {
 
   // [GROUP] สร้างแถวของฝั่งเสาเข็ม: ชนิดเดียวแถวเดียว = แสดงปกติ, หลายแถว = รวมใต้หัวเดียว
   const _weldLabel = w => (w === '1' ? 'ท่อนปลาย' : w === '2' ? 'ท่อนกลาง' : '');
-  const _pileTailCells = (it, i) => {
+  // qtyCell ถูกส่งเข้ามาแทรกหลังช่อง "บ่า" ให้ตรงกับลำดับช่องกรอกข้างบน
+  // (แถวปกติกับแถวลูกใช้เลขของตัวเอง เลยสร้างข้างนอกแล้วส่งเข้ามา)
+  const _pileTailCells = (it, i, qtyCell) => {
     const priceDisp = (it.price !== null && it.price !== undefined && it.price > 0)
       ? it.price.toLocaleString('th-TH') + ' ฿' : '—';
     const amtDisp = it.value > 0 ? it.value.toLocaleString('th-TH') + ' ฿' : '—';
@@ -8974,6 +8976,7 @@ function renderOrderItemsDraft() {
       + '<td style="color:#64748B;">' + d(it.weld) + '</td>'
       + '<td style="color:#64748B;">' + d(it.steel) + '</td>'
       + '<td style="color:#64748B;">' + d(it.ba) + '</td>'
+      + (qtyCell || '')
       + '<td style="color:#64748B;">' + d(it.extra) + '</td>'
       + '<td style="color:#0F172A;text-align:right;white-space:nowrap;">' + priceDisp + '</td>'
       + '<td style="font-weight:700;color:#166534;text-align:right;white-space:nowrap;">' + amtDisp + '</td>'
@@ -8987,32 +8990,33 @@ function renderOrderItemsDraft() {
     const selCss = selOn ? 'background:#DBEAFE;box-shadow:inset 3px 0 0 #2563EB;' : '';
     if (rows.length === 1) {
       const it = rows[0].it, i = rows[0].i;
+      const _q = '<td style="font-weight:700;color:#1E293B;" data-unit-lock>' + it.qty + ' ' + _esc(it.unit || 'ต้น') + '</td>';
       pileRows += '<tr style="cursor:pointer;' + selCss + '" onclick="selectPileGrp(' + JSON.stringify(grp) + ')">'
         + '<td style="font-weight:600;">' + _esc(it.pileType) + '</td>'
-        + '<td style="font-weight:700;color:#1E293B;" data-unit-lock>' + it.qty + ' ' + _esc(it.unit || 'ต้น') + '</td>'
-        + _pileTailCells(it, i) + '</tr>';
+        + _pileTailCells(it, i, _q) + '</tr>';
       return;
     }
     // รวมกลุ่ม: รายการเดียวกันที่มีหลายท่อน
     const sumQty  = rows.reduce((a, r) => a + (r.it.qty || 0), 0);
     pileRows += '<tr style="cursor:pointer;border-top:1.5px solid #BFDBFE;' + (selOn ? selCss : 'background:#EFF6FF;') + '" onclick="selectPileGrp(' + JSON.stringify(grp) + ')">'
       + '<td style="font-weight:700;color:#1D4ED8;">🏗️ ' + _esc(type) + '</td>'
+      + '<td colspan="4" style="color:#1D4ED8;font-weight:600;">แบ่งท่อน ' + rows.length + ' แบบ</td>'
       + '<td style="font-weight:700;color:#1D4ED8;" data-unit-lock>รวม ' + sumQty + ' ' + unit + '</td>'
-      + '<td colspan="7" style="color:#1D4ED8;font-weight:600;">แบ่งท่อน ' + rows.length + ' แบบ</td>'
+      + '<td colspan="3"></td>'
       + '<td></td></tr>';
     rows.forEach(r => {
       const it = r.it, i = r.i;
       const wl = _weldLabel((it.weld || '').trim());
+      const _qs = '<td style="font-weight:700;color:#1E293B;" data-unit-lock>' + it.qty + ' ' + _esc(it.unit || 'ต้น') + '</td>';
       pileRows += '<tr><td style="padding-left:22px;color:#475569;">└ ' + (wl || 'ท่อน') + '</td>'
-        + '<td style="font-weight:700;color:#1E293B;" data-unit-lock>' + it.qty + ' ' + _esc(it.unit || 'ต้น') + '</td>'
-        + _pileTailCells(it, i) + '</tr>';
+        + _pileTailCells(it, i, _qs) + '</tr>';
     });
   });
 
   if (listEl) {
     listEl.innerHTML = pileCount === 0 ? '' :
       '<table class="items-draft-table"><thead><tr>'
-      + '<th>ชนิดเสา</th><th>จำนวน</th><th>ความยาว</th><th>เชื่อม</th><th>เหล็กเสริม</th><th>บ่า</th><th>เพิ่มเติม</th><th style="text-align:right;">ราคา/ต้น</th><th style="text-align:right;">รวมเงิน</th><th></th>'
+      + '<th>ชนิดเสา</th><th>ความยาว</th><th>เชื่อม</th><th>เหล็กเสริม</th><th>บ่า</th><th>จำนวน</th><th>เพิ่มเติม</th><th style="text-align:right;">ราคา/ต้น</th><th style="text-align:right;">รวมเงิน</th><th></th>'
       + '</tr></thead><tbody>' + pileRows + '</tbody></table>';
   }
   if (box) {
@@ -15641,11 +15645,11 @@ function renderEditItemsTable() {
     const valDisp  = it.value > 0 ? it.value.toLocaleString('th-TH') + ' ฿' : '—';
     return `<tr>
       <td style="font-weight:600;font-size:12px;">${escHtml(it.pileType)}</td>
-      <td>${qtyCell}</td>
       <td>${fld('length','ความยาว')}</td>
       <td>${fld('weld','เชื่อม')}</td>
       <td>${fld('steel','เหล็กเสริม')}</td>
       <td>${fld('ba','บ่า')}</td>
+      <td>${qtyCell}</td>
       <td>${fld('extra','เพิ่มเติม')}</td>
       <td>${priceCell}</td>
       <td style="font-weight:700;color:#166534;font-size:12px;text-align:right;white-space:nowrap;" id="editItemAmt${i}">${valDisp}</td>
@@ -15654,7 +15658,7 @@ function renderEditItemsTable() {
   }).join('');
 
   listEl.innerHTML = `<table class="edit-items-table">
-    <thead><tr><th>ชนิดเสา</th><th>จำนวน</th><th>ความยาว</th><th>เชื่อม</th><th>เหล็กเสริม</th><th>บ่า</th><th>เพิ่มเติม</th><th style="text-align:right;">ราคา/ต้น</th><th style="text-align:right;">รวมเงิน</th><th></th></tr></thead>
+    <thead><tr><th>ชนิดเสา</th><th>ความยาว</th><th>เชื่อม</th><th>เหล็กเสริม</th><th>บ่า</th><th>จำนวน</th><th>เพิ่มเติม</th><th style="text-align:right;">ราคา/ต้น</th><th style="text-align:right;">รวมเงิน</th><th></th></tr></thead>
     <tbody>${rows}</tbody>
   </table>`;
 
