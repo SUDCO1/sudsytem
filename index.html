@@ -3328,7 +3328,7 @@ input:disabled+.perm-slider:before{transform:translateX(20px);}
       <div class="card-header" style="justify-content:space-between;">
         <div>
           <div class="card-title">🏭 เริ่มเทลงราง</div>
-          <div class="card-sub" id="spfSub">—</div>
+          <div class="card-sub" id="spfSub" data-unit-lock>—</div>
         </div>
         <button class="btn btn-ghost btn-sm" onclick="closeStartProdForm()">✕ ปิด</button>
       </div>
@@ -3356,7 +3356,7 @@ input:disabled+.perm-slider:before{transform:translateX(20px);}
             <select id="spf_seg" onchange="spfSegChange()" style="width:100%;padding:8px 10px;border:1.5px solid #E2E8F0;border-radius:8px;font-size:13px;"></select>
           </div>
           <div class="field">
-            <label class="field-label">จำนวนที่เทลงราง <span id="spfUnitPile" style="font-weight:700;color:#0F766E;">ต้น</span><span id="spfUnitGirder" style="display:none;font-weight:700;color:#7C3AED;">ตัว</span><input type="hidden" id="spf_unit" value="ต้น"/> <span class="req">*</span></label>
+            <label class="field-label">จำนวนที่เทลงราง <span id="spfUnitPile" data-unit-lock style="font-weight:700;color:#0F766E;">ต้น</span><span id="spfUnitGirder" style="display:none;font-weight:700;color:#7C3AED;">ตัว</span><input type="hidden" id="spf_unit" value="ต้น"/> <span class="req">*</span></label>
             <input type="number" id="spf_qty" min="1" placeholder="เช่น 50"/>
           </div>
           <div class="field">
@@ -10590,7 +10590,7 @@ function renderProdSection() {
             <button onclick="openStartProdForm('${o.orderNum}','${pileType.replace(/'/g,"\\'")}',${remaining},'${itLen}',${itemIdx})" style="width:100%;background:#EFF6FF;color:#1D4ED8;border:1.5px solid #BFDBFE;padding:6px;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;">➕ เริ่มเทเพิ่ม</button>
            </div>`
         : `<button onclick="openStartProdForm('${o.orderNum}','${pileType.replace(/'/g,"\\'")}',${remaining},'${itLen}',${itemIdx})" style="width:100%;margin-top:8px;background:#D1FAE5;color:#065F46;border:1.5px solid #6EE7B7;padding:7px;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;">🏭 เริ่มเท</button>`;
-      return `<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:12px 14px;">
+      return `<div data-unit-lock style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:12px 14px;">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;">
           <span style="font-size:15px;font-weight:800;color:#1E293B;">${pileType}</span>
           <span style="font-size:12px;font-weight:700;color:${remaining<=0?'#166534':'#1E40AF'};" title="เหลือผลิต">${remaining} ${u}</span>
