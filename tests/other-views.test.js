@@ -138,6 +138,12 @@ ok('ติดตั้งแล้วแค่ซ่อน ไม่ปิดต
   has("if (res && res.outcome === 'accepted') hide();")
   && has("addEventListener('appinstalled', function(){ hide(); })"));
 ok('iPhone สั่งติดตั้งเองไม่ได้ → บอกวิธีแทน', has('เพิ่มไปยังหน้าจอโฮม'));
+// แถบขึ้นเองเฉพาะคนที่ยังไม่ได้ติดตั้ง · คนที่ติดตั้งแล้วต้องหยิบจากเมนูได้
+ok('มีเมนู "เพิ่มลงหน้าจอโฮม" ในเมนูเพิ่มเติมของมือถือ',
+  has('<span class="mob-more-icon">📲</span><span>เพิ่มลงหน้าจอโฮม</span>'));
+ok('เมนูเรียกตัวจัดการเดียวกัน', has('pwaOpenFromMenu'));
+ok('กดจากเมนูแล้วล้างที่เคยกดปิดไว้', has('localStorage.removeItem(KEY)'));
+
 ok('โหมดทดสอบไม่มี manifest → ไม่ต้องขึ้นแถบ',
   has("document.querySelector('link[rel=\"manifest\"]')"));
 

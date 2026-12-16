@@ -16363,6 +16363,17 @@ function openMobMore() {
     };
     list.appendChild(item);
   });
+  // เพิ่มลงหน้าจอโฮม — เก็บไว้ในเมนูนี้ จะได้หยิบมาใช้ได้ตลอด
+  // ไม่ต้องรอแถบโผล่เอง (แถบขึ้นเฉพาะคนที่ยังไม่ได้ติดตั้ง)
+  const pwaItem = document.createElement('div');
+  pwaItem.className = 'mob-more-item';
+  pwaItem.innerHTML = `<span class="mob-more-icon">📲</span><span>เพิ่มลงหน้าจอโฮม</span>`;
+  pwaItem.onclick = () => {
+    closeMobMore();
+    if (typeof pwaOpenFromMenu === 'function') pwaOpenFromMenu();
+  };
+  list.appendChild(pwaItem);
+
   // ปุ่มออกจากระบบ
   const logoutItem = document.createElement('div');
   logoutItem.className = 'mob-more-item';
@@ -18282,6 +18293,26 @@ function printQuotation(){
   });
 
   window.addEventListener('appinstalled', function(){ hide(); });
+
+  // กดจากเมนู "เพิ่มเติม" — ใช้ตอนแถบไม่ขึ้น เช่น เคยกดปิดไปแล้ว
+  // หรือถอนแอปออกแล้วอยากติดใหม่ หรือจะหยิบให้ลูกน้องดูวิธี
+  window.pwaOpenFromMenu = function(){
+    if (installed()) {
+      if (typeof showToast === 'function') showToast('✅ ติดตั้งแล้ว อยู่ในหน้าจอโฮมเรียบร้อย');
+      return;
+    }
+    try { localStorage.removeItem(KEY); } catch(e){}   // กดเอง = อยากเห็น ล้างที่เคยกดปิดไว้
+    if (deferred) { window.pwaInstall(); return; }     // Android: เด้งกล่องติดตั้งเลย
+    if (isIOS()) {
+      go.style.display = 'none';
+      sub.innerHTML = 'กดปุ่มแชร์ <b>&#x2399;</b> ด้านล่าง แล้วเลือก “เพิ่มไปยังหน้าจอโฮม”';
+      show();
+      return;
+    }
+    alert('เบราว์เซอร์นี้ยังไม่พร้อมติดตั้ง\n\n'
+        + 'ลองเปิดเว็บนี้ด้วย Chrome แล้วกดเมนู ⋮ มุมขวาบน\n'
+        + 'จะมีหัวข้อ “เพิ่มลงในหน้าจอหลัก” ให้เลือก');
+  };
   window.addEventListener('resize', function(){ if (bar.classList.contains('show')) place(); });
 
   // ── iPhone: สั่งติดตั้งจากเว็บไม่ได้ ได้แค่บอกวิธี ──
