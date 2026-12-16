@@ -147,4 +147,23 @@ ok('กดจากเมนูแล้วล้างที่เคยกด�
 ok('โหมดทดสอบไม่มี manifest → ไม่ต้องขึ้นแถบ',
   has("document.querySelector('link[rel=\"manifest\"]')"));
 
+section('เปิดแอปให้เร็ว · อย่าให้ของนอกมาบังหน้าเว็บ');
+
+// สคริปต์จากเว็บนอกที่ใส่แบบธรรมดา จะบังไม่ให้หน้าขึ้นจนกว่าจะโหลดเสร็จ
+// ถ้าเว็บนั้นช้าหรือเข้าไม่ถึง แอปจะค้างหน้าโลโก้ไปเลย
+ok('ไลบรารี Excel ไม่บังหน้าเว็บแล้ว', !has('<script src="https://cdnjs.cloudflare.com'));
+ok('มีตัวโหลด Excel ตอนเรียกใช้', has('window.ensureXLSX = function'));
+ok('ชุดตรวจระบบสั่งโหลด Excel เองก่อนใช้',
+  SRC.split('await (window.ensureXLSX ? window.ensureXLSX()').length - 1 === 2);
+
+section('เปิดจากแอปแชต (LINE) ก็ติดตั้งได้');
+
+// LINE/เฟซบุ๊ก เปิดเว็บในเบราว์เซอร์ของตัวเอง ซึ่งไม่เคยส่งสัญญาณว่าติดตั้งได้
+// เดิมได้แค่ข้อความบอกให้ไปเปิด Chrome เอง ตอนนี้พาไปให้เลย
+ok('รู้จักเบราว์เซอร์ในแอปแชต', has('function isInApp()') && has('Line\\/'));
+ok('มีตัวพาไปเปิดใน Chrome', has('function openInChrome()') && has('package=com.android.chrome'));
+ok('ไม่มี Chrome ก็ยังเปิดเบราว์เซอร์ปกติให้', has('S.browser_fallback_url='));
+ok('ปุ่มเปลี่ยนหน้าที่ได้ ไม่ผูก onclick ตายตัวใน HTML',
+  has('<button class="pb-go" id="pwaBarGo">ติดตั้ง</button>'));
+
 report('หน้าอื่น');

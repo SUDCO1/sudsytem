@@ -27,7 +27,24 @@
   }
 </script>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+  // ไลบรารี Excel (SheetJS) 201 KB — เดิมโหลดแบบบังหน้าเว็บทุกครั้งที่เปิดแอป
+  // ทั้งที่ไม่มีปุ่มไหนเรียกใช้เลย มีแต่ชุดตรวจระบบที่แตะ
+  // แถมโหลดจาก cdnjs ถ้าเน็ตช้าหรือเข้า cdnjs ไม่ถึง หน้าจะค้างไม่ยอมขึ้น
+  // ย้ายมาโหลดตอนเรียกใช้จริงแทน
+  window.ensureXLSX = function () {
+    if (window.XLSX) return Promise.resolve(true);
+    if (window._xlsxLoading) return window._xlsxLoading;
+    window._xlsxLoading = new Promise(function (res) {
+      var s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+      s.onload  = function () { res(!!window.XLSX); };
+      s.onerror = function () { res(false); };
+      document.head.appendChild(s);
+    });
+    return window._xlsxLoading;
+  };
+</script>
 
 <!-- ══════════════════════════════════════════════════════════════
      Firebase SDK (v9 compat)
@@ -670,8 +687,8 @@
         function () { applyBranding(); },       function () { getReservedStock(); },
         function () { buildStockAudit(); },     function () { openQuotation(); recomputeQuoteTotals(); closeQuotation(); }
       ];
-      // ส่วนที่ใช้ไลบรารี Excel — ข้ามให้ถ้าโหลดไม่ได้ (เช่น เปิดไฟล์ตอนไม่มีเน็ต)
-      if (window.XLSX) {
+      // ส่วนที่ใช้ไลบรารี Excel — ตอนนี้โหลดตอนเรียกใช้ สั่งโหลดก่อนแล้วค่อยตรวจ
+      if (await (window.ensureXLSX ? window.ensureXLSX() : Promise.resolve(!!window.XLSX))) {
         calls = calls.concat([
           function () { buildOrdersSheet(); },   function () { buildHistorySheet(); },
           function () { buildStockLogSheet(); }, function () { buildStockSummarySheet(); }
@@ -945,8 +962,8 @@
         eq(caught.length, 0, 'ยังไม่มีประวัติจบบิล แต่กลับสร้างไฟล์');
       } finally { window.downloadCSV = realDl; }
 
-      // ตาราง Excel (ข้ามให้ถ้าไลบรารีโหลดไม่ได้)
-      if (window.XLSX) {
+      // ตาราง Excel (สั่งโหลดก่อน ข้ามให้ถ้าโหลดไม่ได้)
+      if (await (window.ensureXLSX ? window.ensureXLSX() : Promise.resolve(!!window.XLSX))) {
         var ws = buildOrdersSheet();
         must(ws && ws['!ref'], 'buildOrdersSheet ไม่คืนตารางที่ใช้ได้');
         var range = XLSX.utils.decode_range(ws['!ref']);
@@ -18211,7 +18228,7 @@ function printQuotation(){
     <div class="pb-t1">เพิ่มลงหน้าจอโฮม</div>
     <div class="pb-t2" id="pwaBarSub">เปิดใช้ได้เลยเหมือนแอป ไม่ต้องเปิดเบราว์เซอร์</div>
   </div>
-  <button class="pb-go" id="pwaBarGo" onclick="pwaInstall()">ติดตั้ง</button>
+  <button class="pb-go" id="pwaBarGo">ติดตั้ง</button>
   <button class="pb-x" onclick="pwaDismiss()" title="ไม่ต้องขึ้นอีก">✕</button>
 </div>
 <script>
@@ -18229,6 +18246,23 @@ function printQuotation(){
           || window.navigator.standalone === true;
     } catch(e){ return false; }
   }
+  function isAndroid(){ return /android/i.test(navigator.userAgent || ''); }
+
+  // เบราว์เซอร์ในแอปแชต (LINE, เฟซบุ๊ก, IG) ไม่เคยส่งสัญญาณว่าติดตั้งได้
+  // ส่งลิงก์เข้าไลน์แล้วให้ลูกน้องกดติดตั้งเลยทำไม่ได้ ต้องไปเปิด Chrome เองก่อน
+  function isInApp(){
+    return / Line\/| FBAN| FBAV|FB_IAB|Instagram|Messenger/i.test(navigator.userAgent || '');
+  }
+
+  // เปิดหน้าเดิมนี้ใน Chrome ให้เลย ไม่ต้องให้ผู้ใช้ไปก๊อปลิงก์เอง
+  // เครื่องไหนไม่มี Chrome จะตกไปเปิดเบราว์เซอร์ปกติแทน (browser_fallback_url)
+  function openInChrome(){
+    var u = location.href.split('#')[0];
+    location.href = 'intent://' + u.replace(/^https?:\/\//, '')
+      + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='
+      + encodeURIComponent(u) + ';end';
+  }
+
   function isIOS(){
     return /iphone|ipad|ipod/i.test(navigator.userAgent)
         || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // iPad รุ่นใหม่
@@ -18270,6 +18304,8 @@ function printQuotation(){
   window.addEventListener('beforeinstallprompt', function(e){
     e.preventDefault();          // กันแถบของเบราว์เซอร์เอง จะได้ใช้ของเรา
     deferred = e;
+    go.textContent = 'ติดตั้ง';
+    go.onclick = window.pwaInstall;
     go.style.display = '';
     sub.textContent = 'เปิดใช้ได้เลยเหมือนแอป ไม่ต้องเปิดเบราว์เซอร์';
     show();
@@ -18292,6 +18328,12 @@ function printQuotation(){
       show();
       return;
     }
+    // Android ที่ติดตั้งตรงนี้ไม่ได้ (ส่วนใหญ่คือเปิดจากแอปแชต) → พาไป Chrome ให้เลย
+    if (isAndroid()) {
+      if (confirm('เบราว์เซอร์นี้ติดตั้งให้ไม่ได้ · เปิดหน้านี้ใน Chrome ให้เลยไหม? '
+                + 'พอเข้า Chrome แล้วกดเมนูนี้อีกครั้ง จะติดตั้งได้')) openInChrome();
+      return;
+    }
     alert('เบราว์เซอร์นี้ยังไม่พร้อมติดตั้ง\n\n'
         + 'ลองเปิดเว็บนี้ด้วย Chrome แล้วกดเมนู ⋮ มุมขวาบน\n'
         + 'จะมีหัวข้อ “เพิ่มลงในหน้าจอหลัก” ให้เลือก');
@@ -18302,8 +18344,19 @@ function printQuotation(){
   // รอให้หน้าโหลดเสร็จก่อน ถ้าเป็น Android เดี๋ยว beforeinstallprompt มาเอง
   window.addEventListener('load', function(){
     setTimeout(function(){
-      if (deferred || !isIOS() || installed() || dismissed()) return;
+      if (deferred || installed() || dismissed()) return;
       if (!document.querySelector('link[rel="manifest"]')) return;   // โหมดทดสอบไม่มี manifest
+
+      // อยู่ในเบราว์เซอร์ของแอปแชต → ติดตั้งตรงนี้ไม่ได้ พาไป Chrome ให้เลย
+      if (isAndroid() && isInApp()) {
+        go.textContent = 'เปิดใน Chrome';
+        go.onclick = openInChrome;
+        go.style.display = '';
+        sub.textContent = 'ติดตั้งจากในแอปแชตไม่ได้ · แตะเพื่อเปิดใน Chrome แล้วกดติดตั้งต่อ';
+        show();
+        return;
+      }
+      if (!isIOS()) return;
       go.style.display = 'none';
       sub.innerHTML = 'กดปุ่มแชร์ <b>&#x2399;</b> ด้านล่าง แล้วเลือก “เพิ่มไปยังหน้าจอโฮม”';
       show();
