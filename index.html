@@ -18239,6 +18239,14 @@ function printQuotation(){
   var sub = document.getElementById('pwaBarSub');
   var deferred = null;
 
+  // มาจากหน้าลัด go.html (ส่งลิงก์ในไลน์) = ตั้งใจมาติดตั้ง
+  // เปิดกล่องติดตั้งให้เลย ไม่ต้องให้กดซ้ำอีกที
+  var wantInstall = /[?&]install=1/.test(location.search);
+  if (wantInstall) {
+    // ล้างธงออกจากที่อยู่ จะได้ไม่เด้งกล่องซ้ำทุกครั้งที่รีเฟรช
+    try { history.replaceState({}, '', location.pathname); } catch (e) {}
+  }
+
   // ติดตั้งไปแล้วหรือยัง — เปิดจากไอคอนหน้าโฮมจะเป็น standalone
   function installed(){
     try {
@@ -18283,7 +18291,8 @@ function printQuotation(){
     var h = (nav && getComputedStyle(nav).display !== 'none') ? nav.offsetHeight : 0;
     bar.style.bottom = (h + 10) + 'px';
   }
-  function show(){ if (dismissed() || installed()) return; place(); bar.classList.add('show'); }
+  // ตั้งใจมาติดตั้ง = ไม่สนว่าเคยกดปิดไว้ แต่ติดตั้งแล้วก็ไม่ต้องขึ้น
+  function show(){ if ((dismissed() && !wantInstall) || installed()) return; place(); bar.classList.add('show'); }
   function hide(){ bar.classList.remove('show'); }
 
   window.pwaDismiss = function(){
@@ -18309,6 +18318,10 @@ function printQuotation(){
     go.style.display = '';
     sub.textContent = 'เปิดใช้ได้เลยเหมือนแอป ไม่ต้องเปิดเบราว์เซอร์';
     show();
+    // มาจากหน้าลัด → ยิงกล่องติดตั้งให้เลย
+    // Chrome บางรุ่นไม่ยอมให้เปิดกล่องเองถ้าผู้ใช้ไม่ได้แตะอะไร
+    // ถ้าโดนปฏิเสธก็ไม่เป็นไร แถบพร้อมปุ่มขึ้นรออยู่แล้ว แตะทีเดียวจบ
+    if (wantInstall) { wantInstall = false; setTimeout(function(){ try { window.pwaInstall(); } catch (e2) {} }, 400); }
   });
 
   window.addEventListener('appinstalled', function(){ hide(); });

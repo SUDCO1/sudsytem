@@ -166,4 +166,22 @@ ok('ไม่มี Chrome ก็ยังเปิดเบราว์เซ�
 ok('ปุ่มเปลี่ยนหน้าที่ได้ ไม่ผูก onclick ตายตัวใน HTML',
   has('<button class="pb-go" id="pwaBarGo">ติดตั้ง</button>'));
 
+section('หน้าลัดสำหรับส่งลิงก์ในไลน์ (go.html)');
+
+var GO = readFile(ROOT + '/go.html');
+var hasGo = function (t) { return GO.indexOf(t) >= 0; };
+
+// ไฟล์นี้ต้องเล็กมาก เปิดปุ๊บติดปั๊บแม้เน็ตอ่อน ไม่งั้นก็ค้างเหมือนเดิม
+ok('หน้าลัดเล็กกว่า 10 KB', GO.length < 10240, GO.length + ' bytes');
+ok('พาไป Chrome ให้เมื่อเปิดจากแอปแชต',
+  hasGo('package=com.android.chrome') && hasGo('isAndroid && inApp'));
+ok('ไม่มี Chrome ก็ยังเปิดเบราว์เซอร์ปกติให้', hasGo('S.browser_fallback_url='));
+ok('ส่งธงบอกแอปว่าตั้งใจมาติดตั้ง', hasGo("'?install=1'"));
+ok('มีปุ่มสำรองถ้าเด้งเองไม่ได้', hasGo('id="go"') && hasGo('location.replace(target)'));
+
+// ฝั่งแอป: มาจากหน้าลัดแล้วต้องเปิดกล่องติดตั้งให้เลย ไม่ต้องกดซ้ำ
+ok('แอปรู้จักธง install=1', has('var wantInstall = /[?&]install=1/.test(location.search)'));
+ok('ล้างธงออกจากที่อยู่ กันเด้งซ้ำตอนรีเฟรช', has("history.replaceState({}, '', location.pathname)"));
+ok('ตั้งใจมาติดตั้ง = ไม่สนว่าเคยกดปิดแถบไว้', has('(dismissed() && !wantInstall)'));
+
 report('หน้าอื่น');

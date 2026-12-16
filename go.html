@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>SUDCO — เปิดระบบ</title>
+<!-- ════════════════════════════════════════════════════════════════
+     หน้าลัดสำหรับส่งลิงก์ในไลน์
+     ไฟล์นี้ตั้งใจให้เล็กที่สุด (ไม่กี่ KB) เปิดปุ๊บติดปั๊บแม้เน็ตอ่อน
+
+     ปัญหาที่แก้: ไลน์เปิดเว็บในเบราว์เซอร์ของตัวเอง ซึ่งติดตั้งแอปไม่ได้
+     ลูกน้องต้องไปเปิด Chrome เองก่อนแล้วค่อยกดติดตั้ง หลายขั้นเกินไป
+     หน้านี้เด้งไป Chrome ให้เลย แล้วส่งธง ?install=1 ไปด้วย
+     พอถึงแอป มันจะเปิดกล่องติดตั้งให้ทันที
+     ════════════════════════════════════════════════════════════════ -->
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:-apple-system,"Segoe UI",Roboto,"Sarabun",sans-serif;
+       background:#1e3a8a;color:#fff;min-height:100vh;
+       display:flex;flex-direction:column;align-items:center;justify-content:center;
+       padding:28px 22px;text-align:center;gap:16px;}
+  .ic{font-size:52px;line-height:1;}
+  h1{font-size:19px;font-weight:800;}
+  p{font-size:13.5px;opacity:.85;line-height:1.7;max-width:320px;}
+  a.btn{display:block;background:#fff;color:#1e3a8a;text-decoration:none;
+        font-size:15px;font-weight:800;padding:14px 30px;border-radius:12px;
+        box-shadow:0 4px 16px rgba(0,0,0,.25);margin-top:4px;}
+  .sm{font-size:12px;opacity:.6;line-height:1.7;max-width:320px;}
+</style>
+</head>
+<body>
+  <div class="ic">🏗️</div>
+  <h1>SUDCO — ระบบจัดการออเดอร์</h1>
+  <p id="msg">กำลังเปิดให้…</p>
+  <a class="btn" id="go" href="#">แตะเพื่อเปิด</a>
+  <div class="sm" id="hint"></div>
+
+<script>
+(function () {
+  var APP = new URL('index.html', location.href).href;   // เว็บจริงที่อยู่โฟลเดอร์เดียวกัน
+  var ua  = navigator.userAgent || '';
+  var isAndroid = /android/i.test(ua);
+  var isIOS     = /iphone|ipad|ipod/i.test(ua)
+               || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  // เบราว์เซอร์ในแอปแชต — ติดตั้งแอปจากตรงนี้ไม่ได้
+  var inApp = / Line\/| FBAN| FBAV|FB_IAB|Instagram|Messenger/i.test(ua);
+
+  var msg = document.getElementById('msg');
+  var go  = document.getElementById('go');
+  var hint = document.getElementById('hint');
+
+  // ธง install=1 บอกแอปว่า "ผู้ใช้ตั้งใจมาติดตั้ง" ให้เปิดกล่องติดตั้งทันที
+  var target = APP + '?install=1';
+
+  if (isAndroid && inApp) {
+    // พาไป Chrome พร้อมธง · เครื่องไม่มี Chrome จะตกไปเปิดเบราว์เซอร์ปกติแทน
+    target = 'intent://' + target.replace(/^https?:\/\//, '')
+           + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='
+           + encodeURIComponent(APP + '?install=1') + ';end';
+    msg.textContent = 'กำลังเปิดใน Chrome เพื่อติดตั้ง…';
+    go.textContent  = 'แตะเพื่อเปิดใน Chrome';
+    hint.textContent = 'ติดตั้งจากในไลน์ไม่ได้ ต้องผ่าน Chrome · พอเข้าแล้วจะมีกล่องให้กดติดตั้งเลย';
+  } else if (isIOS) {
+    msg.textContent = 'กำลังเปิดระบบ…';
+    go.textContent  = 'แตะเพื่อเปิด';
+    hint.textContent = 'บน iPhone ให้กดปุ่มแชร์ด้านล่าง แล้วเลือก “เพิ่มไปยังหน้าจอโฮม”';
+  } else {
+    msg.textContent = 'กำลังเปิดระบบ…';
+    go.textContent  = 'แตะเพื่อเปิด';
+  }
+
+  go.setAttribute('href', target);
+
+  // ลองเด้งให้เองก่อน · เบราว์เซอร์บางตัวกันการเด้งที่ผู้ใช้ไม่ได้สั่ง
+  // ถ้าโดนกัน ปุ่มใหญ่กลางจออยู่แล้ว แตะทีเดียวได้เหมือนกัน
+  setTimeout(function () { try { location.replace(target); } catch (e) {} }, 350);
+})();
+</script>
+</body>
+</html>
