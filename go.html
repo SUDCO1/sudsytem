@@ -60,10 +60,20 @@
     msg.textContent = 'กำลังเปิดใน Chrome เพื่อติดตั้ง…';
     go.textContent  = 'แตะเพื่อเปิดใน Chrome';
     hint.textContent = 'ติดตั้งจากในไลน์ไม่ได้ ต้องผ่าน Chrome · พอเข้าแล้วจะมีกล่องให้กดติดตั้งเลย';
+  } else if (isIOS && inApp) {
+    // iPhone: เพิ่มลงหน้าจอโฮมได้จาก Safari เท่านั้น
+    // เบราว์เซอร์ในไลน์ไม่มีปุ่มนั้น ต้องย้ายไป Safari ก่อน
+    // x-safari-https: เป็นทางลัดของ iOS ที่พาไป Safari ได้โดยไม่ต้องงมเมนู ⋯
+    target = target.replace(/^https:\/\//, 'x-safari-https://')
+                   .replace(/^http:\/\//,  'x-safari-http://');
+    msg.textContent = 'กำลังเปิดใน Safari…';
+    go.textContent  = 'แตะเพื่อเปิดใน Safari';
+    hint.innerHTML  = 'เพิ่มลงหน้าจอโฮมได้จาก Safari เท่านั้น<br>'
+                    + 'พอเข้า Safari แล้ว จะมีขั้นตอนบอกไว้ให้';
   } else if (isIOS) {
     msg.textContent = 'กำลังเปิดระบบ…';
     go.textContent  = 'แตะเพื่อเปิด';
-    hint.textContent = 'บน iPhone ให้กดปุ่มแชร์ด้านล่าง แล้วเลือก “เพิ่มไปยังหน้าจอโฮม”';
+    hint.innerHTML  = 'กดปุ่มแชร์ <b>&#x2399;</b> ด้านล่าง แล้วเลือก<br>“เพิ่มไปยังหน้าจอโฮม”';
   } else {
     msg.textContent = 'กำลังเปิดระบบ…';
     go.textContent  = 'แตะเพื่อเปิด';

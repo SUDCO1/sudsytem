@@ -18206,11 +18206,15 @@ function printQuotation(){
      ให้กด "เพิ่มลงหน้าจอโฮม" ได้ เลยต้องมีปุ่มของตัวเองไว้ในหน้า
      ════════════════════════════════════════════════════════════════ -->
 <style>
-  #pwaBar{ position:fixed; left:10px; right:10px; bottom:10px; z-index:9000;
+  #pwaBar{ position:fixed; left:10px; right:10px; bottom:10px; z-index:100001;
     display:none; align-items:center; gap:10px; padding:11px 12px;
     background:#1e3a8a; color:#fff; border-radius:12px;
     box-shadow:0 4px 18px rgba(16,24,40,.28); font-family:inherit; }
   #pwaBar.show{ display:flex; }
+  /* ตอนยังไม่ล็อกอิน กล่องล็อกอินจัดกลางจอและสูงเกือบเต็มจอเตี้ย
+     วางแถบไว้ล่างยังไงก็ทับปุ่มเข้าสู่ระบบ จึงย้ายขึ้นไปข้างบนซึ่งเป็นที่ว่าง
+     พอล็อกอินผ่านแล้วแถบจะย้ายกลับลงล่างเองเหมือนเดิม */
+  #pwaBar.at-top{ top:10px; bottom:auto; }
   #pwaBar .pb-ic{ width:34px; height:34px; border-radius:9px; background:rgba(255,255,255,.17);
     display:flex; align-items:center; justify-content:center; font-size:18px; flex:none; }
   #pwaBar .pb-tx{ flex:1; min-width:0; }
@@ -18271,6 +18275,16 @@ function printQuotation(){
       + encodeURIComponent(u) + ';end';
   }
 
+  // iPhone เพิ่มลงหน้าจอโฮมได้จาก Safari เท่านั้น และ Apple ไม่เปิดให้เว็บสั่งเอง
+  // ทำได้แค่บอกขั้นตอนให้ชัดที่สุด · iPad ปุ่มแชร์อยู่ด้านบน ไม่ใช่ด้านล่าง
+  function iosSteps(){
+    var big = /ipad/i.test(navigator.userAgent || '')
+           || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    return '<b>1.</b> กดปุ่มแชร์ <b>&#x2399;</b> ' + (big ? 'มุมขวาบน' : 'ตรงกลางด้านล่าง')
+         + ' &nbsp; <b>2.</b> เลื่อนหา “เพิ่มไปยังหน้าจอโฮม”'
+         + ' &nbsp; <b>3.</b> กด “เพิ่ม”';
+  }
+
   function isIOS(){
     return /iphone|ipad|ipod/i.test(navigator.userAgent)
         || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // iPad รุ่นใหม่
@@ -18287,12 +18301,32 @@ function printQuotation(){
 
   // วางให้อยู่เหนือเมนูล่างของมือถือ ไม่ไปทับปุ่ม
   function place(){
+    // ยังไม่ล็อกอิน: กล่องล็อกอินจัดกลางจอและสูงเกือบเต็มจอเตี้ย
+    // วางแถบไว้ล่างจะทับปุ่มเข้าสู่ระบบ จึงย้ายขึ้นไปข้างบนซึ่งเป็นที่ว่าง
+    var ls = document.getElementById('loginScreen');
+    var onLogin = !!ls && getComputedStyle(ls).display !== 'none';
+    bar.classList.toggle('at-top', onLogin);
+    if (onLogin) { bar.style.bottom = ''; return; }
+
     var nav = document.querySelector('.mob-nav');
     var h = (nav && getComputedStyle(nav).display !== 'none') ? nav.offsetHeight : 0;
     bar.style.bottom = (h + 10) + 'px';
   }
+
+  // ล็อกอินผ่านแล้วหน้าล็อกอินหาย ต้องย้ายแถบกลับลงล่าง
+  try {
+    var _ls = document.getElementById('loginScreen');
+    if (_ls && window.MutationObserver) {
+      new MutationObserver(function(){
+        if (bar.classList.contains('show')) place();
+      }).observe(_ls, { attributes:true, attributeFilter:['style','class'] });
+    }
+  } catch (e) {}
   // ตั้งใจมาติดตั้ง = ไม่สนว่าเคยกดปิดไว้ แต่ติดตั้งแล้วก็ไม่ต้องขึ้น
-  function show(){ if ((dismissed() && !wantInstall) || installed()) return; place(); bar.classList.add('show'); }
+  function show(){
+    if ((dismissed() && !wantInstall) || installed()) return;
+    place(); bar.classList.add('show');
+  }
   function hide(){ bar.classList.remove('show'); }
 
   window.pwaDismiss = function(){
@@ -18337,7 +18371,7 @@ function printQuotation(){
     if (deferred) { window.pwaInstall(); return; }     // Android: เด้งกล่องติดตั้งเลย
     if (isIOS()) {
       go.style.display = 'none';
-      sub.innerHTML = 'กดปุ่มแชร์ <b>&#x2399;</b> ด้านล่าง แล้วเลือก “เพิ่มไปยังหน้าจอโฮม”';
+      sub.innerHTML = iosSteps();
       show();
       return;
     }
@@ -18371,7 +18405,7 @@ function printQuotation(){
       }
       if (!isIOS()) return;
       go.style.display = 'none';
-      sub.innerHTML = 'กดปุ่มแชร์ <b>&#x2399;</b> ด้านล่าง แล้วเลือก “เพิ่มไปยังหน้าจอโฮม”';
+      sub.innerHTML = iosSteps();
       show();
     }, 2500);
   });

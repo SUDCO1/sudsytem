@@ -184,4 +184,25 @@ ok('แอปรู้จักธง install=1', has('var wantInstall = /[?&]in
 ok('ล้างธงออกจากที่อยู่ กันเด้งซ้ำตอนรีเฟรช', has("history.replaceState({}, '', location.pathname)"));
 ok('ตั้งใจมาติดตั้ง = ไม่สนว่าเคยกดปิดแถบไว้', has('(dismissed() && !wantInstall)'));
 
+section('ติดตั้งได้ตั้งแต่ก่อนล็อกอิน');
+
+// หน้าล็อกอินใช้ z-index 99999 และคลุมเต็มจอ แถบที่ 9000 เลยโดนบังมิด
+// คนที่ยังไม่มีรหัสก็ควรติดตั้งแอปไว้ก่อนได้
+ok('แถบอยู่เหนือหน้าล็อกอิน', has('z-index:100001'));
+ok('ยังไม่ล็อกอิน → ย้ายแถบไปข้างบน (ที่ว่าง)',
+  has('#pwaBar.at-top{ top:10px; bottom:auto; }') && has("bar.classList.toggle('at-top', onLogin)"));
+ok('ล็อกอินผ่านแล้วย้ายแถบกลับลงล่างเอง', has("attributeFilter:['style','class']"));
+
+// เคยพลาดมาแล้ว: คอมเมนต์ CSS ปิดกลางคัน ทำให้กฎถัดไปถูกข้ามเงียบ ๆ
+var css = SRC.slice(SRC.indexOf('#pwaBar{'), SRC.indexOf('#pwaBar .pb-go'));
+ok('คอมเมนต์ CSS ของแถบปิดครบ ไม่กินกฎถัดไป',
+  css.split('/*').length === css.split('*/').length);
+
+section('ขั้นตอนของ iPhone');
+
+ok('บอกเป็นขั้น 1-2-3 ไม่ใช่ประโยคยาว', has('iosSteps()') && has("'<b>1.</b> กดปุ่มแชร์"));
+ok('iPad บอกว่าปุ่มแชร์อยู่มุมขวาบน', has("big ? 'มุมขวาบน' : 'ตรงกลางด้านล่าง'"));
+ok('หน้าลัดพา iPhone ในไลน์ไป Safari', GO.indexOf('x-safari-https://') >= 0);
+ok('หน้าลัดแยก iPhone ที่อยู่ใน Safari อยู่แล้ว', GO.indexOf('} else if (isIOS) {') >= 0);
+
 report('หน้าอื่น');
