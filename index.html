@@ -18188,5 +18188,109 @@ function printQuotation(){
   window._fdInstallGuards = _fdInstallGuards;
 })();
 </script>
+
+<!-- ════════════════════════════════════════════════════════════════
+     แถบ "เพิ่มลงหน้าจอโฮม"
+     เปิดจากลิงก์แล้วแอปขึ้นเต็มจอ (display: standalone) จะไม่มีเมนู ⋮ ของเบราว์เซอร์
+     ให้กด "เพิ่มลงหน้าจอโฮม" ได้ เลยต้องมีปุ่มของตัวเองไว้ในหน้า
+     ════════════════════════════════════════════════════════════════ -->
+<style>
+  #pwaBar{ position:fixed; left:10px; right:10px; bottom:10px; z-index:9000;
+    display:none; align-items:center; gap:10px; padding:11px 12px;
+    background:#1e3a8a; color:#fff; border-radius:12px;
+    box-shadow:0 4px 18px rgba(16,24,40,.28); font-family:inherit; }
+  #pwaBar.show{ display:flex; }
+  #pwaBar .pb-ic{ width:34px; height:34px; border-radius:9px; background:rgba(255,255,255,.17);
+    display:flex; align-items:center; justify-content:center; font-size:18px; flex:none; }
+  #pwaBar .pb-tx{ flex:1; min-width:0; }
+  #pwaBar .pb-t1{ font-size:12.5px; font-weight:800; line-height:1.3; }
+  #pwaBar .pb-t2{ font-size:10.5px; opacity:.82; line-height:1.45; margin-top:1px; }
+  #pwaBar .pb-go{ background:#fff; color:#1e3a8a; border:0; border-radius:8px; padding:8px 14px;
+    font-family:inherit; font-size:12px; font-weight:800; white-space:nowrap; flex:none; cursor:pointer; }
+  #pwaBar .pb-go:active{ background:#E2E8F0; }
+  #pwaBar .pb-x{ background:transparent; border:0; color:rgba(255,255,255,.65);
+    font-size:17px; line-height:1; padding:2px 2px 2px 4px; flex:none; cursor:pointer; }
+</style>
+<div id="pwaBar">
+  <div class="pb-ic">📲</div>
+  <div class="pb-tx">
+    <div class="pb-t1">เพิ่มลงหน้าจอโฮม</div>
+    <div class="pb-t2" id="pwaBarSub">เปิดใช้ได้เลยเหมือนแอป ไม่ต้องเปิดเบราว์เซอร์</div>
+  </div>
+  <button class="pb-go" id="pwaBarGo" onclick="pwaInstall()">ติดตั้ง</button>
+  <button class="pb-x" onclick="pwaDismiss()" title="ไม่ต้องขึ้นอีก">✕</button>
+</div>
+<script>
+(function(){
+  var KEY = 'sud_pwa_bar_off_v1';
+  var bar = document.getElementById('pwaBar');
+  var go  = document.getElementById('pwaBarGo');
+  var sub = document.getElementById('pwaBarSub');
+  var deferred = null;
+
+  // ติดตั้งไปแล้วหรือยัง — เปิดจากไอคอนหน้าโฮมจะเป็น standalone
+  function installed(){
+    try {
+      return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+          || window.navigator.standalone === true;
+    } catch(e){ return false; }
+  }
+  function isIOS(){
+    return /iphone|ipad|ipod/i.test(navigator.userAgent)
+        || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // iPad รุ่นใหม่
+  }
+  function dismissed(){ try { return localStorage.getItem(KEY) === '1'; } catch(e){ return false; } }
+
+  // วางให้อยู่เหนือเมนูล่างของมือถือ ไม่ไปทับปุ่ม
+  function place(){
+    var nav = document.querySelector('.mob-nav');
+    var h = (nav && getComputedStyle(nav).display !== 'none') ? nav.offsetHeight : 0;
+    bar.style.bottom = (h + 10) + 'px';
+  }
+  function show(){ if (dismissed() || installed()) return; place(); bar.classList.add('show'); }
+  function hide(){ bar.classList.remove('show'); }
+
+  window.pwaDismiss = function(){
+    hide();
+    try { localStorage.setItem(KEY, '1'); } catch(e){}
+  };
+
+  window.pwaInstall = function(){
+    if (!deferred) return;
+    deferred.prompt();
+    deferred.userChoice.then(function(res){
+      if (res && res.outcome === 'accepted') {
+        hide();
+        try { localStorage.setItem(KEY, '1'); } catch(e){}
+      }
+      deferred = null;
+    }).catch(function(){ deferred = null; });
+  };
+
+  // ── Android / Chrome: เบราว์เซอร์บอกเองว่าติดตั้งได้ ──
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault();          // กันแถบของเบราว์เซอร์เอง จะได้ใช้ของเรา
+    deferred = e;
+    go.style.display = '';
+    sub.textContent = 'เปิดใช้ได้เลยเหมือนแอป ไม่ต้องเปิดเบราว์เซอร์';
+    show();
+  });
+
+  window.addEventListener('appinstalled', function(){ window.pwaDismiss(); });
+  window.addEventListener('resize', function(){ if (bar.classList.contains('show')) place(); });
+
+  // ── iPhone: สั่งติดตั้งจากเว็บไม่ได้ ได้แค่บอกวิธี ──
+  // รอให้หน้าโหลดเสร็จก่อน ถ้าเป็น Android เดี๋ยว beforeinstallprompt มาเอง
+  window.addEventListener('load', function(){
+    setTimeout(function(){
+      if (deferred || !isIOS() || installed() || dismissed()) return;
+      if (!document.querySelector('link[rel="manifest"]')) return;   // โหมดทดสอบไม่มี manifest
+      go.style.display = 'none';
+      sub.innerHTML = 'กดปุ่มแชร์ <b>&#x2399;</b> ด้านล่าง แล้วเลือก “เพิ่มไปยังหน้าจอโฮม”';
+      show();
+    }, 2500);
+  });
+})();
+</script>
 </body>
 </html>
