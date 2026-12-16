@@ -8,6 +8,29 @@
 
 const TILE_CACHE = 'sudco-tiles-v1';
 
+// เพดานจำนวนไทล์ที่เก็บได้ — เดิมไม่มีเพดาน เก็บเพิ่มไปเรื่อย ๆ ไม่มีวันลบ
+// เลื่อนแผนที่ดูนาน ๆ จะโตเป็นหลักร้อย MB พอที่เก็บในเครื่องใกล้เต็ม
+// เบราว์เซอร์จะเริ่มรวน รวมถึงค้างตอนเปิดแอป
+// ไทล์ใบละ ~15 KB · 1000 ใบ ≈ 15-20 MB พอสำหรับงานหน้าไซต์
+const TILE_MAX  = 1000;
+const TILE_TRIM = 150;          // เกินแล้วลบทีเดียวหลายใบ จะได้ไม่ต้องลบทุกครั้ง
+
+// Cache API คืนกุญแจตามลำดับที่ใส่เข้าไป ตัดหัวแถวออก = ทิ้งใบที่เก่าที่สุด
+async function trimTiles() {
+  try {
+    const cache = await caches.open(TILE_CACHE);
+    const keys  = await cache.keys();
+    if (keys.length <= TILE_MAX) return;
+    const drop = keys.slice(0, keys.length - TILE_MAX + TILE_TRIM);
+    await Promise.all(drop.map(k => cache.delete(k)));
+  } catch (e) {}
+}
+
+// นับคร่าว ๆ ว่าใส่ไปกี่ใบแล้วค่อยตรวจ ไม่ต้องนับกุญแจทุกครั้งที่เก็บ
+// service worker ถูกปลุก/ดับเป็นช่วง ๆ ตัวนับรีเซ็ตได้ ไม่เป็นไร
+// เพราะตอน activate (เปิดแอปรอบใหม่) ก็ตรวจให้อีกที
+let _putCount = 0;
+
 // เก็บเฉพาะไทล์ของ Esri เท่านั้น เงื่อนไขแคบไว้ก่อน
 // ถ้าเผลอเขียนกว้างไปจนครอบไฟล์เว็บ แอปจะค้างเวอร์ชันเก่าแล้วหาสาเหตุยากมาก
 function isTile(url) {
@@ -32,6 +55,7 @@ self.addEventListener('activate', (e) => {
     await Promise.all(names
       .filter(n => n.startsWith('sudco-tiles-') && n !== TILE_CACHE)
       .map(n => caches.delete(n)));
+    await trimTiles();          // ของที่บวมไว้ก่อนหน้า โดนตัดตั้งแต่เปิดรอบแรก
     await self.clients.claim();
   })());
 });
@@ -59,6 +83,7 @@ self.addEventListener('fetch', (e) => {
       // ของที่วิ่งมาถึงตรงนี้จึงควรเป็น basic/cors ไม่ใช่ opaque
       if (res && res.ok && res.type !== 'opaque') {
         cache.put(key, res.clone()).catch(() => {});   // เต็มเครื่องก็แค่ไม่เก็บ ไม่ให้พัง
+        if (++_putCount >= 200) { _putCount = 0; trimTiles(); }
       }
       return res;
     } catch (err) {
