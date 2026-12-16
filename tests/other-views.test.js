@@ -131,6 +131,12 @@ ok('มีแถบติดตั้งในหน้า', has('id="pwaBar"'))
 ok('รับสัญญาณจากเบราว์เซอร์ว่าติดตั้งได้', has("addEventListener('beforeinstallprompt'"));
 ok('ติดตั้งแล้วแถบต้องไม่ขึ้นอีก', has("'(display-mode: standalone)'") && has('navigator.standalone'));
 ok('กดปิดแล้วจำไว้ ไม่ขึ้นซ้ำ', has('sud_pwa_bar_off_v1'));
+// กดปิด = "ยังไม่เอาตอนนี้" ไม่ใช่ห้ามถามตลอดชีวิต · เงียบ 30 วันแล้วกลับมา
+ok('กดปิดแล้วเงียบแค่ชั่วคราว ไม่ใช่ตลอดไป', has('QUIET_DAYS'));
+// ติดตั้งแล้วห้ามจำถาวร ไม่งั้นวันไหนถอนแอปออก แถบจะไม่กลับมาให้ติดใหม่
+ok('ติดตั้งแล้วแค่ซ่อน ไม่ปิดตายไว้',
+  has("if (res && res.outcome === 'accepted') hide();")
+  && has("addEventListener('appinstalled', function(){ hide(); })"));
 ok('iPhone สั่งติดตั้งเองไม่ได้ → บอกวิธีแทน', has('เพิ่มไปยังหน้าจอโฮม'));
 ok('โหมดทดสอบไม่มี manifest → ไม่ต้องขึ้นแถบ',
   has("document.querySelector('link[rel=\"manifest\"]')"));

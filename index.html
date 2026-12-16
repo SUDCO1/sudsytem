@@ -18239,7 +18239,15 @@ function printQuotation(){
     return /iphone|ipad|ipod/i.test(navigator.userAgent)
         || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // iPad รุ่นใหม่
   }
-  function dismissed(){ try { return localStorage.getItem(KEY) === '1'; } catch(e){ return false; } }
+  var QUIET_DAYS = 30;
+  function dismissed(){
+    try {
+      var t = parseInt(localStorage.getItem(KEY) || '0', 10);
+      if (!t) return false;
+      if (Date.now() - t > QUIET_DAYS * 86400000) { localStorage.removeItem(KEY); return false; }
+      return true;
+    } catch(e){ return false; }
+  }
 
   // วางให้อยู่เหนือเมนูล่างของมือถือ ไม่ไปทับปุ่ม
   function place(){
@@ -18252,17 +18260,14 @@ function printQuotation(){
 
   window.pwaDismiss = function(){
     hide();
-    try { localStorage.setItem(KEY, '1'); } catch(e){}
+    try { localStorage.setItem(KEY, String(Date.now())); } catch(e){}
   };
 
   window.pwaInstall = function(){
     if (!deferred) return;
     deferred.prompt();
     deferred.userChoice.then(function(res){
-      if (res && res.outcome === 'accepted') {
-        hide();
-        try { localStorage.setItem(KEY, '1'); } catch(e){}
-      }
+      if (res && res.outcome === 'accepted') hide();
       deferred = null;
     }).catch(function(){ deferred = null; });
   };
@@ -18276,7 +18281,7 @@ function printQuotation(){
     show();
   });
 
-  window.addEventListener('appinstalled', function(){ window.pwaDismiss(); });
+  window.addEventListener('appinstalled', function(){ hide(); });
   window.addEventListener('resize', function(){ if (bar.classList.contains('show')) place(); });
 
   // ── iPhone: สั่งติดตั้งจากเว็บไม่ได้ ได้แค่บอกวิธี ──
