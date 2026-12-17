@@ -6020,7 +6020,10 @@ window.YARD = (function(){
      อยู่ใน iframe แล้วมันคนละโลกกัน แก้ไฟล์แผนที่ได้โดยไม่ต้องกลัวลามมาถึงตรงนี้
      ไฟล์ pile_map.html ต้องวางข้าง index.html เสมอ (เหมือน dashboard.html) -->
 <div id="sec-pilemap" class="section">
-  <iframe id="pilemapFrame" title="แผนที่เสาเข็ม" style="display:block;width:100%;border:0;"></iframe>
+  <!-- allow="geolocation" — หน้าแผนที่อยู่ใน iframe และมีปุ่ม "ตำแหน่งของฉัน"
+       โดเมนเดียวกันเบราว์เซอร์ส่วนใหญ่ให้ผ่านอยู่แล้ว แต่บางตัว (โดยเฉพาะบนมือถือ)
+       ปัดตกเงียบ ๆ เป็น "ไม่ได้รับอนุญาต" ทั้งที่ผู้ใช้ไม่เคยถูกถามด้วยซ้ำ · ประกาศไว้ตรง ๆ ชัวร์กว่า -->
+  <iframe id="pilemapFrame" title="แผนที่เสาเข็ม" allow="geolocation" style="display:block;width:100%;border:0;"></iframe>
 </div>
 
 <!-- ================================================================ SECTION: ลูกค้า (NEW) ================================================================ -->
@@ -7197,6 +7200,19 @@ function loadRoleFromDB(uid, callback) {
 }
 
 // ── Login / Logout ────────────────────────────────────────────
+/* Firebase คืน code มาให้อยู่แล้วว่าพังเพราะอะไร แต่เดิมเราเหมารวมว่า
+   "อีเมลหรือรหัสผ่านไม่ถูกต้อง" ทุกกรณี · เน็ตหลุดก็ขึ้นแบบนี้ คนก็นั่งพิมพ์รหัสใหม่ทั้งที่รหัสถูก */
+function loginErrMsg(e) {
+  var c = (e && e.code) || '';
+  if (c === 'auth/network-request-failed') return '📶 ต่อเน็ตไม่ได้ — เช็คสัญญาณแล้วกดใหม่อีกที';
+  if (c === 'auth/too-many-requests')      return '⏳ ลองผิดหลายครั้งเกินไป — พักสักครู่แล้วค่อยลองใหม่';
+  if (c === 'auth/user-disabled')          return '🚫 บัญชีนี้ถูกปิดใช้งาน — แจ้งแอดมินให้เปิดให้ก่อน';
+  if (c === 'auth/invalid-email')          return '⚠️ รูปแบบอีเมลไม่ถูกต้อง';
+  if (c === 'auth/user-not-found' || c === 'auth/wrong-password' || c === 'auth/invalid-credential'
+   || c === 'auth/invalid-login-credentials') return '❌ อีเมลหรือรหัสผ่านไม่ถูกต้อง';
+  return '❌ เข้าสู่ระบบไม่สำเร็จ' + (c ? ' (' + c + ')' : '');
+}
+
 function doLogin() {
   const email = document.getElementById('loginEmail').value.trim();
   const pass  = document.getElementById('loginPass').value;
@@ -7205,13 +7221,30 @@ function doLogin() {
   if (!email || !pass) { err.textContent='⚠️ กรุณากรอกอีเมลและรหัสผ่าน'; err.classList.add('show'); return; }
   btn.disabled = true; btn.textContent = '⏳ กำลังเข้าสู่ระบบ...';
   err.classList.remove('show');
+
+  /* เน็ตมือถือที่สัญญาณแกว่ง คำขอเข้าสู่ระบบค้างได้ยาวโดยไม่เด้ง error ออกมาให้จับ
+     เดิมปุ่มจะหมุน "กำลังเข้าสู่ระบบ..." ค้างแบบนั้นไปเรื่อย ๆ กดอะไรไม่ได้เลย
+     ต้องปิดแอปทิ้งแล้วเปิดใหม่อย่างเดียว · ตั้งเพดานไว้แล้วคืนปุ่มให้กดเองได้ */
+  var settled = false, slowTimer = null;
+  function unlock(msg) {
+    if (settled) return;
+    settled = true;
+    if (slowTimer) { clearTimeout(slowTimer); slowTimer = null; }
+    btn.disabled = false; btn.textContent = '🔑 เข้าสู่ระบบ';
+    if (msg) { err.textContent = msg; err.classList.add('show'); }
+  }
+  slowTimer = setTimeout(function () {
+    unlock('⌛ เซิร์ฟเวอร์ไม่ตอบ — เช็คเน็ตแล้วกดเข้าสู่ระบบใหม่อีกที');
+  }, 20000);
+
   auth.signInWithEmailAndPassword(email, pass)
-    .then(() => { try { logAudit('เข้าสู่ระบบ', email, ''); } catch(e){} })
-    .catch(e => {
-      btn.disabled = false; btn.textContent = '🔑 เข้าสู่ระบบ';
-      err.textContent = '❌ อีเมลหรือรหัสผ่านไม่ถูกต้อง';
-      err.classList.add('show');
-    });
+    .then(() => {
+      // เข้าได้แล้ว ตัวสังเกต auth จะพาเข้าหน้าแอปเอง · แค่ยกเลิกเพดานเวลาไม่ให้เด้งทับ
+      settled = true;
+      if (slowTimer) { clearTimeout(slowTimer); slowTimer = null; }
+      try { logAudit('เข้าสู่ระบบ', email, ''); } catch(e){}
+    })
+    .catch(e => unlock(loginErrMsg(e)));
 }
 
 function doLogout() {
@@ -18237,7 +18270,8 @@ function printQuotation(){
 </div>
 <script>
 (function(){
-  var KEY = 'sud_pwa_bar_off_v1';
+  // v2: เก็บเป็น "เงียบถึงเมื่อไหร่" ไม่ใช่ "กดปิดตอนไหน" จะได้ตั้งสั้น-ยาวต่างกันได้
+  var KEY = 'sud_pwa_bar_off_v2';
   var bar = document.getElementById('pwaBar');
   var go  = document.getElementById('pwaBarGo');
   var sub = document.getElementById('pwaBarSub');
@@ -18289,12 +18323,15 @@ function printQuotation(){
     return /iphone|ipad|ipod/i.test(navigator.userAgent)
         || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // iPad รุ่นใหม่
   }
-  var QUIET_DAYS = 30;
+  // กดปิดแถบติดตั้งปกติ = เงียบยาว · กดปิดแถบ "เปิดใน Chrome/Safari" ที่เจอในไลน์ = เงียบสั้น
+  // เพราะอันหลังยังติดตั้งไม่สำเร็จ เดี๋ยวกลับเข้ามาใหม่ต้องได้เจอให้กดต่อ
+  var QUIET_DAYS    = 30;
+  var QUIET_DAYS_IN = 3;
   function dismissed(){
     try {
-      var t = parseInt(localStorage.getItem(KEY) || '0', 10);
-      if (!t) return false;
-      if (Date.now() - t > QUIET_DAYS * 86400000) { localStorage.removeItem(KEY); return false; }
+      var until = parseInt(localStorage.getItem(KEY) || '0', 10);
+      if (!until) return false;
+      if (Date.now() > until) { localStorage.removeItem(KEY); return false; }
       return true;
     } catch(e){ return false; }
   }
@@ -18331,7 +18368,8 @@ function printQuotation(){
 
   window.pwaDismiss = function(){
     hide();
-    try { localStorage.setItem(KEY, String(Date.now())); } catch(e){}
+    var days = isInApp() ? QUIET_DAYS_IN : QUIET_DAYS;
+    try { localStorage.setItem(KEY, String(Date.now() + days * 86400000)); } catch(e){}
   };
 
   window.pwaInstall = function(){
@@ -18389,26 +18427,52 @@ function printQuotation(){
 
   // ── iPhone: สั่งติดตั้งจากเว็บไม่ได้ ได้แค่บอกวิธี ──
   // รอให้หน้าโหลดเสร็จก่อน ถ้าเป็น Android เดี๋ยว beforeinstallprompt มาเอง
-  window.addEventListener('load', function(){
-    setTimeout(function(){
-      if (deferred || installed() || dismissed()) return;
-      if (!document.querySelector('link[rel="manifest"]')) return;   // โหมดทดสอบไม่มี manifest
+  // iPhone ในแอปแชต: เพิ่มลงหน้าจอโฮมได้จาก Safari เท่านั้น · x-safari-https: พาไปให้เลย
+  function openInSafari(){
+    var u = location.href.split('#')[0];
+    location.href = u.replace(/^https:\/\//, 'x-safari-https://')
+                     .replace(/^http:\/\//,  'x-safari-http://');
+  }
 
-      // อยู่ในเบราว์เซอร์ของแอปแชต → ติดตั้งตรงนี้ไม่ได้ พาไป Chrome ให้เลย
-      if (isAndroid() && isInApp()) {
-        go.textContent = 'เปิดใน Chrome';
-        go.onclick = openInChrome;
-        go.style.display = '';
-        sub.textContent = 'ติดตั้งจากในแอปแชตไม่ได้ · แตะเพื่อเปิดใน Chrome แล้วกดติดตั้งต่อ';
-        show();
-        return;
-      }
-      if (!isIOS()) return;
-      go.style.display = 'none';
-      sub.innerHTML = iosSteps();
+  function offerInstall(){
+    if (deferred || installed()) return;
+    if (dismissed() && !wantInstall) return;    // ตั้งใจมาติดตั้ง = ไม่สนว่าเคยกดปิดไว้
+    if (!document.querySelector('link[rel="manifest"]')) return;   // โหมดทดสอบไม่มี manifest
+
+    // อยู่ในเบราว์เซอร์ของแอปแชต → ติดตั้งตรงนี้ไม่ได้ พาไปเบราว์เซอร์จริงให้เลย
+    if (isInApp() && isAndroid()) {
+      go.textContent = 'เปิดใน Chrome';
+      go.onclick = openInChrome;
+      go.style.display = '';
+      sub.textContent = 'ติดตั้งจากในแอปแชตไม่ได้ · แตะเพื่อเปิดใน Chrome แล้วกดติดตั้งต่อ';
       show();
-    }, 2500);
-  });
+      return;
+    }
+    if (isInApp() && isIOS()) {
+      go.textContent = 'เปิดใน Safari';
+      go.onclick = openInSafari;
+      go.style.display = '';
+      sub.textContent = 'ติดตั้งจากในแอปแชตไม่ได้ · แตะเพื่อเปิดใน Safari แล้วทำต่อได้เลย';
+      show();
+      return;
+    }
+    if (!isIOS()) return;
+    go.style.display = 'none';
+    sub.innerHTML = iosSteps();
+    show();
+  }
+
+  // ไลน์มักเอาแท็บเดิมกลับมาใช้ซ้ำ · กดลิงก์รอบสองแล้ว load ไม่ยิงอีก แถบเลยไม่ขึ้น
+  // pageshow ยิงทั้งตอนโหลดใหม่และตอนเอาหน้าเดิมกลับมา จึงได้เช็คใหม่ทุกรอบ
+  var offerTimer = null;
+  function scheduleOffer(){
+    if (bar.classList.contains('show')) return;
+    clearTimeout(offerTimer);
+    offerTimer = setTimeout(offerInstall, 2500);
+  }
+  window.addEventListener('load', scheduleOffer);
+  window.addEventListener('pageshow', scheduleOffer);
+  if (document.readyState === 'complete') scheduleOffer();
 })();
 </script>
 </body>
