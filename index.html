@@ -18323,10 +18323,9 @@ function printQuotation(){
     return /iphone|ipad|ipod/i.test(navigator.userAgent)
         || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // iPad รุ่นใหม่
   }
-  // กดปิดแถบติดตั้งปกติ = เงียบยาว · กดปิดแถบ "เปิดใน Chrome/Safari" ที่เจอในไลน์ = เงียบสั้น
-  // เพราะอันหลังยังติดตั้งไม่สำเร็จ เดี๋ยวกลับเข้ามาใหม่ต้องได้เจอให้กดต่อ
-  var QUIET_DAYS    = 30;
-  var QUIET_DAYS_IN = 3;
+  // กดปิดแถบติดตั้งปกติ = "ไม่เอาตอนนี้" เงียบไป 30 วันแล้วค่อยถามใหม่
+  // ส่วนแถบ "เปิดใน Chrome/Safari" ที่เจอในแอปแชต ไม่นับรวมตรงนี้ (ดู pwaDismiss)
+  var QUIET_DAYS = 30;
   function dismissed(){
     try {
       var until = parseInt(localStorage.getItem(KEY) || '0', 10);
@@ -18359,17 +18358,23 @@ function printQuotation(){
       }).observe(_ls, { attributes:true, attributeFilter:['style','class'] });
     }
   } catch (e) {}
-  // ตั้งใจมาติดตั้ง = ไม่สนว่าเคยกดปิดไว้ แต่ติดตั้งแล้วก็ไม่ต้องขึ้น
+  /* ด่านสุดท้ายก่อนโผล่ ต้องใช้กฎเดียวกับ offerInstall เป๊ะ ๆ
+     ไม่งั้นตรงโน้นปล่อยผ่านแล้วมาตายตรงนี้ กลายเป็นแถบไม่ขึ้นโดยไม่มีใครรู้ว่าทำไม */
   function show(){
-    if ((dismissed() && !wantInstall) || installed()) return;
+    if (installed()) return;
+    if (dismissed() && !wantInstall && !isInApp()) return;
     place(); bar.classList.add('show');
   }
   function hide(){ bar.classList.remove('show'); }
 
   window.pwaDismiss = function(){
     hide();
-    var days = isInApp() ? QUIET_DAYS_IN : QUIET_DAYS;
-    try { localStorage.setItem(KEY, String(Date.now() + days * 86400000)); } catch(e){}
+    /* ปิดแถบในแอปแชต = "ไว้ก่อน ขอดูหน้านี้แป๊บ" ไม่ใช่ "ไม่เอาตลอดไป"
+       เพราะตรงนั้นยังติดตั้งไม่สำเร็จ และแถบนี้คือทางเดียวที่จะไปต่อได้
+       ถ้าจำไว้ว่ากดปิดแล้ว พอกดลิงก์ในไลน์ใหม่อีกรอบจะเงียบสนิท ไม่มีอะไรให้กดเลย
+       จึงไม่บันทึกอะไร — หายแค่ในหน้านี้ กดลิงก์ใหม่เมื่อไหร่ก็เจอใหม่ */
+    if (isInApp()) return;
+    try { localStorage.setItem(KEY, String(Date.now() + QUIET_DAYS * 86400000)); } catch(e){}
   };
 
   window.pwaInstall = function(){
@@ -18436,7 +18441,11 @@ function printQuotation(){
 
   function offerInstall(){
     if (deferred || installed()) return;
-    if (dismissed() && !wantInstall) return;    // ตั้งใจมาติดตั้ง = ไม่สนว่าเคยกดปิดไว้
+    /* ข้ามที่เคยกดปิดไว้สองกรณี
+       1) มากับธง install=1 = ตั้งใจมาติดตั้ง
+       2) อยู่ในแอปแชต = ยังติดตั้งไม่ได้สักที ต้องมีทางให้กดต่อทุกครั้งที่เปิดเข้ามา
+          (รวมถึงคนที่เคยโดนบันทึกไว้ตอนรุ่นก่อน จะได้ไม่ค้างเงียบ) */
+    if (dismissed() && !wantInstall && !isInApp()) return;
     if (!document.querySelector('link[rel="manifest"]')) return;   // โหมดทดสอบไม่มี manifest
 
     // อยู่ในเบราว์เซอร์ของแอปแชต → ติดตั้งตรงนี้ไม่ได้ พาไปเบราว์เซอร์จริงให้เลย
