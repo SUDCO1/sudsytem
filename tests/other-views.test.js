@@ -217,6 +217,30 @@ var css = SRC.slice(SRC.indexOf('#pwaBar{'), SRC.indexOf('#pwaBar .pb-go'));
 ok('คอมเมนต์ CSS ของแถบปิดครบ ไม่กินกฎถัดไป',
   css.split('/*').length === css.split('*/').length);
 
+section('แถบรุ่นเร็วสำหรับแอปแชต — อย่าให้รอทั้งหน้าโหลดจบ');
+
+// index.html หนัก 2 MB แถบตัวจริงอยู่ท้ายไฟล์ กว่าจะโชว์ต้องรอทั้งหน้า + SDK + หน่วงอีก 2.5 วิ
+// บนเน็ตมือถือในไลน์รวมแล้วหลายวินาที คนรอไม่ไหวกดออกไปก่อน
+ok('มีแถบรุ่นเร็วอยู่หัวไฟล์', has("bar.id = 'pwaEarlyBar';"));
+ok('อยู่ก่อน SDK ของ Firebase จริง ๆ ไม่งั้นก็ไม่เร็วกว่าเดิม',
+  SRC.indexOf('pwaEarlyBar') < SRC.indexOf('firebase-app-compat'));
+ok('ไม่พึ่ง CSS ท้ายไฟล์ เขียนสไตล์ติดตัวมาเลย', has("bar.style.cssText ="));
+ok('แตะเพื่อเปิดเบราว์เซอร์จริงได้ทั้งสองค่าย',
+  has("'x-safari-https://'") && has('package=com.android.chrome'));
+
+// สองแถบขึ้นพร้อมกันคือของเสีย ต้องมีตัวเดียวบนจอเสมอ
+ok('ตัวจริงหลบให้ตอนรุ่นเร็วยังอยู่', has('if (window.__pwaEarlyBar) return;'));
+ok('โหลดจบแล้วรุ่นเร็วถอนตัว ส่งไม้ต่อให้ตัวจริง',
+  has('window.__pwaEarlyBar = null;') && has('window.pwaOfferNow = offerInstall;')
+  && has('window.pwaOfferNow();'));
+// ตัวจริงรู้เรื่องตำแหน่ง (ตอนยังไม่ล็อกอินต้องขึ้นบน ไม่งั้นทับปุ่มเข้าสู่ระบบบนจอเตี้ย)
+ok('เหตุผลที่ต้องส่งไม้ต่อ ไม่ใช่ให้รุ่นเร็วอยู่ยาว', has('ทับปุ่ม "เข้าสู่ระบบ"'));
+// กดปิดรุ่นเร็วแล้วอีก 2.5 วิตัวจริงเด้งซ้ำ = กวนกว่าเดิม
+ok('กดปิดรุ่นเร็วแล้วตัวจริงไม่เด้งซ้ำในหน้าเดียวกัน',
+  has('window.__pwaClosedThisView = true;') && has('if (window.__pwaClosedThisView) return;'));
+ok('กลับเข้าหน้าจากแคช = รอบใหม่ ลืมที่กดปิดไว้รอบก่อน',
+  has('if (e && e.persisted) window.__pwaClosedThisView = false;'));
+
 section('ขั้นตอนของ iPhone');
 
 ok('บอกเป็นขั้น 1-2-3 ไม่ใช่ประโยคยาว', has('iosSteps()') && has("'<b>1.</b> กดปุ่มแชร์"));

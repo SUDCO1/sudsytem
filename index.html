@@ -49,6 +49,87 @@
 <!-- ══════════════════════════════════════════════════════════════
      Firebase SDK (v9 compat)
      ══════════════════════════════════════════════════════════════ -->
+<!-- ══ แถบ "เปิดใน Chrome/Safari" รุ่นเร็ว ══════════════════════════════
+     วางไว้ตรงนี้โดยตั้งใจ: ก่อน SDK ของ Firebase และก่อน <body> ตั้ง 2 แสนไบต์
+     เพราะแถบตัวจริงอยู่ท้ายไฟล์ กว่าจะได้โชว์ต้องรอทั้งหน้า (2 MB) โหลดจบ
+     รอ SDK สามก้อนจาก gstatic แล้วรอ event load อีก บวกหน่วงอีก 2.5 วิ
+     บนเน็ตมือถือในเบราว์เซอร์ของไลน์รวมแล้วหลายวินาที คนรอไม่ไหว กดออกไปก่อน
+     ส่วนนี้ไม่พึ่ง CSS หรือฟังก์ชันใดในหน้า เขียนสไตล์ติดตัวมาเลย จึงขึ้นได้ทันที
+     ที่ไบต์แรก ๆ มาถึง · เฉพาะเบราว์เซอร์ในแอปแชตเท่านั้น ที่อื่นไม่แตะอะไรเลย -->
+<script>
+(function () {
+  var ua = navigator.userAgent || '';
+  if (!/ Line\/| FBAN| FBAV|FB_IAB|Instagram|Messenger/i.test(ua)) return;
+  // ติดตั้งแล้วเปิดจากไอคอนหน้าโฮม ไม่ต้องชวนอีก
+  try {
+    if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return;
+    if (navigator.standalone === true) return;
+  } catch (e) {}
+
+  var iOS = /iphone|ipad|ipod/i.test(ua)
+         || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  /* ตอนนี้ยังไม่มี <body> ให้แปะ (ตัวแจงยังอ่านไม่ถึง) จึงแปะที่ <html> ไปเลย
+     ของที่ position:fixed วาดได้ปกติไม่ว่าจะอยู่ใน body หรือไม่ */
+  var bar = document.createElement('div');
+  bar.id = 'pwaEarlyBar';
+  bar.style.cssText =
+    'position:fixed;left:10px;right:10px;bottom:10px;z-index:100002;' +
+    'display:flex;align-items:center;gap:10px;padding:11px 12px;' +
+    'background:#1e3a8a;color:#fff;border-radius:12px;' +
+    'box-shadow:0 4px 18px rgba(16,24,40,.28);' +
+    'font-family:-apple-system,"Segoe UI","Helvetica Neue",sans-serif;';
+  bar.innerHTML =
+      '<div style="width:34px;height:34px;border-radius:9px;background:rgba(255,255,255,.17);'
+    +      'display:flex;align-items:center;justify-content:center;font-size:18px;flex:none;">📲</div>'
+    + '<div style="flex:1;min-width:0;">'
+    +   '<div style="font-size:12.5px;font-weight:800;line-height:1.3;">ติดตั้งลงหน้าจอโฮม</div>'
+    +   '<div style="font-size:10.5px;opacity:.82;line-height:1.45;margin-top:1px;">'
+    +     (iOS ? 'ติดตั้งจากในแอปแชตไม่ได้ · แตะเพื่อเปิดใน Safari แล้วทำต่อได้เลย'
+                : 'ติดตั้งจากในแอปแชตไม่ได้ · แตะเพื่อเปิดใน Chrome แล้วกดติดตั้งต่อ')
+    +   '</div>'
+    + '</div>'
+    + '<button type="button" id="pwaEarlyGo" style="background:#fff;color:#1e3a8a;border:0;border-radius:8px;'
+    +   'padding:8px 14px;font-family:inherit;font-size:12px;font-weight:800;white-space:nowrap;flex:none;">'
+    +   (iOS ? 'เปิดใน Safari' : 'เปิดใน Chrome') + '</button>'
+    + '<button type="button" id="pwaEarlyX" aria-label="ปิด" style="background:transparent;border:0;'
+    +   'color:rgba(255,255,255,.65);font-size:17px;line-height:1;padding:2px 2px 2px 4px;flex:none;">✕</button>';
+  document.documentElement.appendChild(bar);
+
+  function openOut() {
+    var u = location.href.split('#')[0];
+    if (iOS) {
+      // iPhone เพิ่มลงหน้าจอโฮมได้จาก Safari เท่านั้น
+      location.href = u.replace(/^https:\/\//, 'x-safari-https://').replace(/^http:\/\//, 'x-safari-http://');
+    } else {
+      // เครื่องไหนไม่มี Chrome จะตกไปเปิดเบราว์เซอร์ปกติแทน (browser_fallback_url)
+      location.href = 'intent://' + u.replace(/^https?:\/\//, '')
+        + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='
+        + encodeURIComponent(u) + ';end';
+    }
+  }
+  bar.querySelector('#pwaEarlyGo').onclick = openOut;
+  // ปิด = ขอดูหน้านี้ก่อน ไม่ได้แปลว่าไม่เอา จึงไม่บันทึกลงเครื่อง กดลิงก์ใหม่ก็เจอใหม่
+  // แต่ต้องจำไว้แค่ในหน้านี้ ไม่งั้นแถบตัวจริงจะเด้งซ้ำอีกรอบในอีกไม่กี่วินาที
+  var closed = false;
+  bar.querySelector('#pwaEarlyX').onclick = function () {
+    closed = true; window.__pwaClosedThisView = true; bar.style.display = 'none';
+  };
+
+  /* พอทั้งหน้าโหลดจบแล้วก็ถอนตัว ส่งไม้ต่อให้แถบตัวจริงท้ายไฟล์
+     เพราะตัวจริงรู้เรื่องตำแหน่งที่ตัวนี้ไม่รู้ — ตอนยังไม่ล็อกอินต้องย้ายขึ้นข้างบน
+     ไม่งั้นบนจอเตี้ยมันจะไปทับปุ่ม "เข้าสู่ระบบ" พอดี แล้วกดเข้าระบบไม่ได้เลย
+     หน้าที่ของตัวนี้คือ "ขึ้นให้ทันใจระหว่างรอ" ไม่ใช่อยู่ยาว */
+  window.addEventListener('load', function () {
+    if (bar.parentNode) bar.parentNode.removeChild(bar);
+    window.__pwaEarlyBar = null;
+    if (!closed && window.pwaOfferNow) { try { window.pwaOfferNow(); } catch (e2) {} }
+  });
+
+  // บอกแถบตัวจริงท้ายไฟล์ว่ามีคนดูแลเคสแอปแชตแล้ว จะได้ไม่ขึ้นซ้อนกันสองอัน
+  window.__pwaEarlyBar = bar;
+})();
+</script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -18369,6 +18450,7 @@ function printQuotation(){
 
   window.pwaDismiss = function(){
     hide();
+    window.__pwaClosedThisView = true;
     /* ปิดแถบในแอปแชต = "ไว้ก่อน ขอดูหน้านี้แป๊บ" ไม่ใช่ "ไม่เอาตลอดไป"
        เพราะตรงนั้นยังติดตั้งไม่สำเร็จ และแถบนี้คือทางเดียวที่จะไปต่อได้
        ถ้าจำไว้ว่ากดปิดแล้ว พอกดลิงก์ในไลน์ใหม่อีกรอบจะเงียบสนิท ไม่มีอะไรให้กดเลย
@@ -18441,6 +18523,8 @@ function printQuotation(){
 
   function offerInstall(){
     if (deferred || installed()) return;
+    if (window.__pwaEarlyBar) return;        // แถบรุ่นเร็วยังอยู่บนจอ ปล่อยให้มันทำงานไป
+    if (window.__pwaClosedThisView) return;  // เพิ่งกดปิดไปในหน้านี้ อย่าเด้งซ้ำใส่หน้า
     /* ข้ามที่เคยกดปิดไว้สองกรณี
        1) มากับธง install=1 = ตั้งใจมาติดตั้ง
        2) อยู่ในแอปแชต = ยังติดตั้งไม่ได้สักที ต้องมีทางให้กดต่อทุกครั้งที่เปิดเข้ามา
@@ -18474,13 +18558,18 @@ function printQuotation(){
   // ไลน์มักเอาแท็บเดิมกลับมาใช้ซ้ำ · กดลิงก์รอบสองแล้ว load ไม่ยิงอีก แถบเลยไม่ขึ้น
   // pageshow ยิงทั้งตอนโหลดใหม่และตอนเอาหน้าเดิมกลับมา จึงได้เช็คใหม่ทุกรอบ
   var offerTimer = null;
-  function scheduleOffer(){
+  function scheduleOffer(e){
+    /* กลับเข้าหน้าเดิมจากแคชของเบราว์เซอร์ = มาใหม่อีกรอบ ไม่ใช่รอบเดิม
+       ที่กดปิดไว้รอบก่อนจึงไม่ควรตามมาด้วย ต้องได้เจอให้กดต่อเหมือนเพิ่งเปิด */
+    if (e && e.persisted) window.__pwaClosedThisView = false;
     if (bar.classList.contains('show')) return;
     clearTimeout(offerTimer);
     offerTimer = setTimeout(offerInstall, 2500);
   }
   window.addEventListener('load', scheduleOffer);
   window.addEventListener('pageshow', scheduleOffer);
+  // แถบรุ่นเร็วบนหัวไฟล์เรียกตัวนี้ตอนถอนตัว เพื่อส่งไม้ต่อโดยไม่ต้องรอหน่วง 2.5 วิซ้ำอีก
+  window.pwaOfferNow = offerInstall;
   if (document.readyState === 'complete') scheduleOffer();
 })();
 </script>
