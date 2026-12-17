@@ -225,12 +225,14 @@
          border-radius:50% 50% 50% 0; transform:rotate(-45deg);
          box-shadow:0 2px 7px rgba(0,0,0,.45); }
 
-  /* จุดที่เรายืนอยู่ — วงกลมฟ้าขอบขาว ไม่ใช่หยดน้ำแบบที่หมายค้นหา
-     ต้องแยกออกจากทั้งหมุดเสาเข็ม (วงกลมสี) และที่หมายค้นหา (หยดน้ำดำ) ด้วยตาในครั้งเดียว
-     สีฟ้ากับรูปวงกลมเป็นภาษาที่แอปแผนที่ทุกเจ้าใช้แทน "ตัวคุณ" อยู่แล้ว ไม่ต้องสอนกันใหม่
-     เงาสองชั้น ชั้นในเป็นขอบฟ้าจาง ๆ ไว้ให้เห็นบนภาพดาวเทียมสีอ่อน เช่นหลังคาสังกะสีหรือถนนคอนกรีต */
-  .gps { width:16px; height:16px; border-radius:50%; background:#2563eb; border:3px solid #fff;
-         box-shadow:0 0 0 1px rgba(37,99,235,.55), 0 2px 6px rgba(0,0,0,.4); }
+  /* จุดที่เรายืนอยู่ — หยดน้ำแดง ไม่ใช่วงกลมฟ้าแบบเดิมแล้ว
+     ของเดิมเป็นวงกลม 16px ขอบขาว ซึ่งหน้าตาเหมือนหมุดเสาเข็มเป๊ะ (circleMarker รัศมี 8 ขอบขาว 2)
+     เหลือต่างกันแค่สี แล้วสีก็ถูกจองไว้ให้ช่วงความยาวจนหมด พอใครตั้งช่วงไหนเป็นสีฟ้าก็กลืนกันทันที
+     คราวนี้เปลี่ยนที่ "ทรง" ไม่ใช่ที่สี — หยดน้ำกับวงกลมแยกออกด้วยตาในครั้งเดียว
+     ต่อให้วันหลังเพิ่มช่วงความยาวใหม่แล้วเลือกสีอะไรมาก็ไม่กระทบกันอีก
+     ปลายแหลมชี้พิกัดจริง (iconAnchor อยู่ที่ปลาย) ตัวหมุดจึงลอยอยู่เหนือจุด ไม่บังของที่อยู่ใต้ตำแหน่ง
+     เงาใช้ drop-shadow ตามรูปทรงจริง ไม่ใช่กล่องสี่เหลี่ยม ขอบขาว 2px ไว้ตัดกับพื้นเข้ม ๆ อย่างพุ่มไม้ */
+  .gps { display:block; filter:drop-shadow(0 3px 5px rgba(0,0,0,.55)); }
 
   /* ปุ่มใช้คลาส leaflet-bar ของ Leaflet เอง ไม่ได้เขียนขนาดกับเงาเอง
      เพื่อให้มันโตตามปุ่มซูมอัตโนมัติ — Leaflet ขยายปุ่มให้เองเมื่อเป็นจอสัมผัส (leaflet-touch)
@@ -239,7 +241,7 @@
   .gps-ctl a:hover { color:var(--ink); }
   /* กะพริบระหว่างรอ GPS ไม่ใช่หมุน — หมุนแล้วเข็มทิศดูเหมือนกำลังชี้ทางมั่ว ๆ ซึ่งสื่อผิด
      การหาตำแหน่งครั้งแรกกินเวลาได้ถึงสิบวินาที ถ้าปุ่มนิ่งสนิทคนจะกดซ้ำเพราะคิดว่าไม่ติด */
-  .gps-ctl.busy a { color:#2563eb; animation:gpspulse .9s ease-in-out infinite; }
+  .gps-ctl.busy a { color:#e8352b; animation:gpspulse .9s ease-in-out infinite; }
   @keyframes gpspulse { 0%,100% { opacity:1 } 50% { opacity:.35 } }
 
   /* ---------- ข้อความแจ้งชั่วคราว ---------- */
@@ -2291,6 +2293,22 @@ map.on('click', fHide);
    เพราะเป็นไฟล์โดเมนเดียวกัน เบราว์เซอร์ถือว่าอยู่ในขอบเขตสิทธิ์เดียวกันอยู่แล้ว */
 let gpsMarker = null, gpsRing = null, gpsBtn = null, gpsBusy = false;
 
+/* รูปหมุดเขียนเป็น SVG ตรงนี้ทีเดียว ไม่แตกเป็นหลาย div ซ้อนกัน
+   เพราะทรงหยดน้ำที่ทำจาก border-radius + rotate จะเพี้ยนตอนซูมบนมือถือบางรุ่น
+   ไล่เฉดอ่อน→เข้มจากบนลงล่าง ทำให้ดูมีมิติ ไม่แบนเหมือนแปะสติกเกอร์
+   จุดขาวกลางหมุดไม่ได้มีไว้สวยอย่างเดียว มันคือตัวบอกว่า "ของชิ้นนี้คือตัวคุณ" ไม่ใช่หมุดข้อมูล */
+const GPS_RED = '#e8352b';
+const GPS_PIN =
+  '<svg class="gps" width="26" height="34" viewBox="0 0 26 34" aria-hidden="true">'
+  + '<defs><linearGradient id="gpsPinGrad" x1="0" y1="0" x2="0" y2="1">'
+  + '<stop offset="0" stop-color="#ff7a6e"/><stop offset=".55" stop-color="' + GPS_RED + '"/>'
+  + '<stop offset="1" stop-color="#b5121a"/></linearGradient></defs>'
+  + '<path d="M13 1.6c-5.6 0-10.2 4.5-10.2 10.1 0 7.3 9 19.2 9.4 19.7a1 1 0 0 0 1.6 0'
+  +         'c.4-.5 9.4-12.4 9.4-19.7 0-5.6-4.6-10.1-10.2-10.1z" '
+  +       'fill="url(#gpsPinGrad)" stroke="#fff" stroke-width="2"/>'
+  + '<circle cx="13" cy="11.6" r="3.6" fill="#fff" opacity=".96"/>'
+  + '</svg>';
+
 function gpsClear() {
   if (gpsMarker) { map.removeLayer(gpsMarker); gpsMarker = null; }
   if (gpsRing)   { map.removeLayer(gpsRing);   gpsRing = null; }
@@ -2311,12 +2329,13 @@ function gpsOK(p) {
   /* วงความแม่นต้องมีเสมอ ไม่ใช่โชว์เฉพาะตอนแม่นน้อย
      เพราะจุดเดี่ยว ๆ สื่อว่า "อยู่ตรงนี้เป๊ะ" ซึ่งไม่จริงสักครั้ง GPS มีค่าคลาดเคลื่อนตลอด
      คนที่จะเอาไปปักหมุดกองเสาต้องเห็นว่าความจริงมันกว้างแค่ไหนก่อนตัดสินใจ */
+  // วงความแม่นใช้สีเดียวกับหมุด ไม่งั้นวงฟ้ากับหมุดแดงจะดูเหมือนของคนละชิ้นที่บังเอิญมาซ้อนกัน
   gpsRing = L.circle(ll, {
-    radius: acc, color: '#2563eb', weight: 1, opacity: .55,
-    fillColor: '#2563eb', fillOpacity: .12, interactive: false
+    radius: acc, color: GPS_RED, weight: 1, opacity: .55,
+    fillColor: GPS_RED, fillOpacity: .12, interactive: false
   }).addTo(map);
   gpsMarker = L.marker(ll, {
-    icon: L.divIcon({ className: '', html: '<div class="gps"></div>', iconSize: [16,16], iconAnchor: [8,8] }),
+    icon: L.divIcon({ className: '', html: GPS_PIN, iconSize: [26,34], iconAnchor: [13,32] }),
     keyboard: false, zIndexOffset: 900
   }).addTo(map);
   // แตะจุดเพื่อเอาออก เหมือนที่หมายค้นหา จะได้ไม่ต้องจำกฎใหม่
