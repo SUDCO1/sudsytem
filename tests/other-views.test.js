@@ -162,8 +162,11 @@ section('เปิดแอปให้เร็ว · อย่าให้ข�
 // ถ้าเว็บนั้นช้าหรือเข้าไม่ถึง แอปจะค้างหน้าโลโก้ไปเลย
 ok('ไลบรารี Excel ไม่บังหน้าเว็บแล้ว', !has('<script src="https://cdnjs.cloudflare.com'));
 ok('มีตัวโหลด Excel ตอนเรียกใช้', has('window.ensureXLSX = function'));
-ok('ชุดตรวจระบบสั่งโหลด Excel เองก่อนใช้',
-  SRC.split('await (window.ensureXLSX ? window.ensureXLSX()').length - 1 === 2);
+// ชุดตรวจระบบในหน้า (143 KB) ถูกถอดออกแล้ว ซึ่งเป็นที่เดียวที่เคยเรียกใช้ Excel
+// ตัวโหลดยังอยู่ (ไม่กินอะไร) เผื่อวันหลังมีปุ่มส่งออกจริง แต่ต้องไม่กลับไปบังหน้าเว็บ
+ok('ตัวโหลด Excel ยังเป็นแบบเรียกเมื่อใช้', has('window.ensureXLSX = function'));
+ok('ไม่เหลือซากชุดตรวจระบบในไฟล์',
+  !has('__stLaunch') && !has('startSelfTest') && !has('selfTestCard'));
 
 section('เปิดจากแอปแชต (LINE) ก็ติดตั้งได้');
 
@@ -283,5 +286,20 @@ ok('หมุดตำแหน่งเราเป็นหยดน้ำ ไ
 ok('ปลายหมุดชี้พิกัดจริง ไม่ใช่กลางรูป', MAP.indexOf('iconAnchor: [13,32]') >= 0);
 ok('วงความแม่นใช้สีเดียวกับหมุด', MAP.indexOf("color: GPS_RED") >= 0 && MAP.indexOf("const GPS_RED = '#e8352b'") >= 0);
 ok('แตะหมุดแล้วเอาออกได้เหมือนเดิม', MAP.indexOf("gpsMarker.on('click', gpsClear)") >= 0);
+
+section('ลดน้ำหนักหน้าแรก — ของหนักย้ายไปโหลดตอนใช้จริง');
+
+// ของสามอย่างนี้เคยฝังเป็น base64 อยู่ในหน้า รวมกัน 694 KB (ส่งจริง ~344 KB)
+// ทุกคนต้องโหลดทุกครั้งที่เปิดแอป ทั้งที่ใช้เฉพาะตอนกดพิมพ์เอกสาร
+ok('พื้นหลังใบส่งของไม่ฝังในหน้าแล้ว', !has('const SUDCO_DN_BG="data:image/svg+xml;base64,'));
+ok('พื้นหลังใบส่งของชี้ไปไฟล์แยก',   has("new URL('assets/dn-bg.svg',location.href)"));
+ok('แบบฟอร์มใบเสนอราคาไม่ฝังในหน้าแล้ว', !has('SUDCO_TEMPLATE_B64'));
+ok('ฟอนต์ไทยไม่ฝังในหน้าแล้ว',          !has('SUDCO_FONT_B64'));
+ok('แบบฟอร์ม+ฟอนต์โหลดตอนกดทำ PDF',
+  has("_sudcoAsset('pdf/quotation-template.pdf')") && has("_sudcoAsset('pdf/quotation-thai.ttf')"));
+ok('ยังโหลดไลบรารี PDF ตอนกดใช้เหมือนเดิม',
+  has("_sudcoLoadScript('pdf/pdf-lib.min.js')") && has("_sudcoLoadScript('pdf/fontkit.umd.min.js')"));
+// โหลดครั้งเดียวแล้วเก็บไว้ ออกใบที่สองไม่ต้องรอโหลดใหม่
+ok('โหลดแล้วเก็บไว้ใช้ซ้ำ', has('let _sudcoTplBytes = null, _sudcoFontBytes = null;'));
 
 report('หน้าอื่น');
